@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Cronómetro de bloques alternos de Trabajo y Pausa con estadísticas semanales.">
+<title>⏱️ FocusTimer — Trabajo y Pausa</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><circle cx='50' cy='54' r='40' fill='%231e1e1e' stroke='%234ade80' stroke-width='8'/><rect x='42' y='4' width='16' height='8' rx='3' fill='%234ade80'/><line x1='50' y1='54' x2='50' y2='30' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'/><line x1='50' y1='54' x2='68' y2='54' stroke='%234ade80' stroke-width='7' stroke-linecap='round'/></svg>">
+
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 920px; margin: 30px auto; padding: 0 18px; background-color: #121212; color: #f0f0f0; }
+  .layout-principal { display: flex; gap: 24px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+  .columna-izquierda { flex: 1; min-width: 320px; max-width: 560px; text-align: center; }
+  .columna-derecha { width: 280px; background: #1e1e1e; border-radius: 12px; padding: 18px; border: 1px solid #2e2e2e; text-align: left; position: sticky; top: 20px; }
+  #display-actual { font-size: 4.2em; font-weight: bold; margin: 12px 0; font-variant-numeric: tabular-nums; color: #ffffff; }
+  .turno-indicador { font-size: 1.2em; font-weight: bold; padding: 8px 22px; border-radius: 25px; display: inline-block; margin-bottom: 5px; }
+  .activo-A { background-color: #2c2c2c; color: #ffffff; border: 1px solid #555; }
+  .activo-B { background-color: #163822; color: #4ade80; border: 1px solid #28a745; }
+
+  .totales { display: flex; justify-content: space-between; gap: 16px; margin: 22px 0; }
+  .caja-total { flex: 1; padding: 18px; border-radius: 12px; border: 2px solid #333; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+  .caja-A { background-color: #0a0a0a; border-color: #666666; }
+  .caja-B { background-color: #1a241d; border-color: #28a745; }
+  .caja-total h3 { margin: 0 0 8px 0; font-size: 1.2em; text-transform: uppercase; letter-spacing: 1px; }
+  .caja-A h3 { color: #e0e0e0; }
+  .caja-B h3 { color: #4ade80; }
+  .caja-total div { font-size: 2em; font-weight: bold; font-variant-numeric: tabular-nums; color: #ffffff; }
+
+  .botones-principales { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  button { padding: 14px 20px; font-size: 1.05em; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; transition: opacity 0.2s, transform 0.1s; }
+  button:hover { opacity: 0.9; }
+  button:active { transform: scale(0.98); }
+
+  #btn-iniciar { background-color: #28a745; color: white; font-size: 1.3em; min-width: 68px; }
+  #btn-vuelta { background-color: #4a4a4a; color: #ffffff; border: 1px solid #666; }
+  #btn-reiniciar { background-color: #c82333; color: white; }
+  #btn-pip { background-color: #2b579a; color: white; font-size: 1em; padding: 14px 16px; }
+
+  .ayuda-teclado { font-size: 0.9em; color: #999; margin-top: 8px; }
+
+  ul { list-style: none; padding: 0; text-align: left; margin-top: 20px; background: #1e1e1e; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 1px solid #2e2e2e; }
+  li { padding: 12px 18px; border-bottom: 1px solid #2e2e2e; display: flex; justify-content: space-between; font-size: 1.05em; font-variant-numeric: tabular-nums; }
+  li:last-child { border-bottom: none; }
+  .tag-A { color: #d4d4d4; font-weight: bold; }
+  .tag-B { color: #4ade80; font-weight: bold; }
+
+  .acciones-archivo { display: flex; justify-content: center; gap: 10px; margin: 25px 0; flex-wrap: wrap; }
+  .btn-archivo { padding: 10px 16px; font-size: 0.92em; color: white; }
+
+  #panel-semanal { background: #1e1e1e; border-radius: 12px; padding: 20px; margin-bottom: 40px; border: 1px solid #2e2e2e; text-align: left; }
+  .cabecera-stats { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+  .btn-mini { padding: 6px 11px; font-size: 0.85em; color: white; border-radius: 6px; }
+  .grid-metricas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .card-metrica { background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92em; font-variant-numeric: tabular-nums; }
+  th { border-bottom: 1px solid #444; color: #999; text-align: left; padding: 8px 4px; }
+  td { padding: 8px 4px; }
+</style>
+</head>
+<body>
+
+<div class="layout-principal">
+
+  <!-- COLUMNA IZQUIERDA (Cronómetro, Totales, Historial y Botones) -->
+  <div class="columna-izquierda">
+    <div id="indicador" class="turno-indicador activo-A">Midiendo: Trabajo</div>
+    <div id="display-actual">00:00.00</div>
+
+    <div class="botones-principales">
+      <button onclick="iniciarPausar()" id="btn-iniciar" title="Iniciar / Pausar (Enter)">▶</button>
+      <button onclick="cambiarVuelta()" id="btn-vuelta">Cambiar (Espacio)</button>
+      <button onclick="reiniciar()" id="btn-reiniciar">Reiniciar</button>
+      <button onclick="abrirMiniVentana()" id="btn-pip" title="Ventana flotante">🪟 Mini</button>
+    </div>
+
+    <div class="ayuda-teclado"><b>Espacio:</b> Alternar Trabajo / Pausa &nbsp;|&nbsp; <b>Enter:</b> Pausar / Reanudar</div>
+
+    <div class="totales">
+      <div class="caja-total caja-A">
+        <h3>Trabajo</h3>
+        <div id="total-A">00:00.00</div>
+      </div>
+      <div class="caja-total caja-B">
+        <h3>Pausa</h3>
+        <div id="total-B">00:00.00</div>
+      </div>
+    </div>
+
+    <ul id="historial"></ul>
+
+    <div class="acciones-archivo">
+      <button onclick="guardarDiaEnSemana()" style="background-color: #6f42c1;" class="btn-archivo">💾 Cerrar Día</button>
+      <button onclick="descargarExcel()" style="background-color: #1d6f42;" class="btn-archivo">📥 Excel Hoy</button>
+      <button onclick="document.getElementById('input-excel').click()" style="background-color: #3a3a3a; border: 1px solid #555;" class="btn-archivo">📤 Cargar CSV</button>
+      <input type="file" id="input-excel" accept=".csv" style="display: none;" onchange="cargarExcel(event)">
+    </div>
+  </div> <!-- FIN COLUMNA IZQUIERDA -->
+
+  <!-- COLUMNA DERECHA (Estadísticas de Hoy) -->
+  <div class="columna-derecha">
+    <h3 style="margin: 0 0 14px 0; font-size: 1.1em; color: #f0f0f0; border-bottom: 1px solid #333; padding-bottom: 8px;">⚡ Estadísticas de Hoy</h3>
+    
+    <div style="background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 10px;">
+      <div style="font-size: 0.8em; color: #999;">Enfoque Hoy</div>
+      <div id="hoy-ratio" style="font-size: 1.35em; font-weight: bold; color: #fff; margin: 2px 0;">0%</div>
+      <div style="width: 100%; height: 6px; background: #163822; border-radius: 3px; overflow: hidden; margin-top: 4px;">
+        <div id="hoy-barra-ratio" style="width: 0%; height: 100%; background: #d4d4d4; transition: width 0.2s;"></div>
+      </div>
+    </div>
+
+    <div style="background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 10px;">
+      <div style="font-size: 0.8em; color: #999;">Bloque Máx. Trabajo</div>
+      <div id="hoy-max-bloque" style="font-size: 1.25em; font-weight: bold; color: #e0e0e0; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00</div>
+    </div>
+
+    <div style="background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 10px;">
+      <div style="font-size: 0.8em; color: #999;">Media por Bloque</div>
+      <div id="hoy-media-bloque" style="font-size: 1.25em; font-weight: bold; color: #ffffff; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00</div>
+    </div>
+
+    <div style="background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a;">
+      <div style="font-size: 0.8em; color: #999;">Pausas Hoy</div>
+      <div id="hoy-pausas" style="font-size: 1.25em; font-weight: bold; color: #4ade80; margin-top: 2px;">0</div>
+    </div>
+  </div> <!-- FIN COLUMNA DERECHA -->
+
+</div> <!-- FIN LAYOUT PRINCIPAL -->
+
+<div id="panel-semanal">
+
+  <div class="cabecera-stats">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <h3 style="margin: 0; font-size: 1.15em; color: #f0f0f0;">📊 Estadísticas</h3>
+      <select id="selector-semana" onchange="renderizarTablaSemana()" style="background: #2c2c2c; color: white; border: 1px solid #555; padding: 5px 10px; border-radius: 6px; font-size: 0.9em; cursor: pointer;"></select>
+    </div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button onclick="document.getElementById('input-lote-csv').click()" class="btn-mini" style="background: #2b579a;" title="Sube uno o varios CSV con fecha en el nombre">📂 Importar CSVs</button>
+      <input type="file" id="input-lote-csv" accept=".csv" multiple style="display: none;" onchange="importarCSVsASemana(event)">
+      <button onclick="toggleFormManual()" class="btn-mini" style="background: #3a3a3a; border: 1px solid #555;">➕ Manual</button>
+      <button onclick="descargarSemanaExcel()" class="btn-mini" style="background: #1d6f42;">📥 Excel</button>
+    </div>
+  </div>
+
+  <div id="form-manual-semana" style="display: none; background: #141414; padding: 12px; border-radius: 8px; margin-bottom: 14px; border: 1px solid #333;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+      <div style="flex: 1; min-width: 125px;">
+        <label style="display: block; font-size: 0.8em; color: #aaa; margin-bottom: 4px;">Fecha</label>
+        <input type="date" id="manual-fecha" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; box-sizing: border-box;">
+      </div>
+      <div style="width: 90px;">
+        <label style="display: block; font-size: 0.8em; color: #aaa; margin-bottom: 4px;">Trabajo</label>
+        <input type="text" id="manual-trabajo" placeholder="04:30" maxlength="5" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; text-align: center; box-sizing: border-box;">
+      </div>
+      <div style="width: 90px;">
+        <label style="display: block; font-size: 0.8em; color: #4ade80; margin-bottom: 4px;">Pausa</label>
+        <input type="text" id="manual-descanso" placeholder="00:45" maxlength="5" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; text-align: center; box-sizing: border-box;">
+      </div>
+      <button onclick="agregarDiaManual()" class="btn-mini" style="background: #28a745; padding: 7px 14px;">Guardar</button>
+    </div>
+  </div>
+
+  <div class="grid-metricas">
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Ratio de Enfoque</div>
+      <div id="stat-ratio" style="font-size: 1.3em; font-weight: bold; color: #fff; margin: 2px 0;">0%</div>
+      <div style="width: 100%; height: 6px; background: #163822; border-radius: 3px; overflow: hidden; margin-top: 4px;">
+        <div id="barra-ratio" style="width: 0%; height: 100%; background: #d4d4d4; transition: width 0.3s;"></div>
+      </div>
+    </div>
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Media Trabajo / Día</div>
+      <div id="stat-media" style="font-size: 1.3em; font-weight: bold; color: #fff; margin: 2px 0;">00:00:00</div>
+      <div id="stat-dias-activos" style="font-size: 0.75em; color: #777;">0 días registrados</div>
+    </div>
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Bloque Máx. Trabajo</div>
+      <div id="stat-max-bloque" style="font-size: 1.2em; font-weight: bold; color: #e0e0e0; margin-top: 2px;">00:00:00</div>
+    </div>
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Media Pausas / Día</div>
+      <div id="stat-pausas" style="font-size: 1.2em; font-weight: bold; color: #4ade80; margin-top: 2px;">0</div>
+    </div>
+  </div>
+
+    <table>
+    <thead>
+      <tr>
+        <th>Día</th>
+        <th>Trabajo</th>
+        <th>Pausa</th>
+        <th>Pausas</th>
+        <th>Enfoque</th>
+        <th style="text-align: right;"></th>
+      </tr>
+    </thead>
+    <tbody id="tabla-semana-body"></tbody>
+    <tfoot>
+      <tr style="border-top: 2px solid #444; font-weight: bold; color: #ffffff;">
+        <td style="padding-top: 10px;">TOTAL SEMANA</td>
+        <td id="semana-total-trabajo" style="padding-top: 10px;">00:00:00</td>
+        <td id="semana-total-descanso" style="padding-top: 10px; color: #4ade80;">00:00:00</td>
+        <td id="semana-total-pausas" style="padding-top: 10px; color: #4ade80;">0</td>
+        <td id="semana-total-ratio" style="padding-top: 10px;">-</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<script>
+    let inicio = 0, acumuladoTramo = 0, intervalo = null;
+  let totalA = 0, totalB = 0, numeroVuelta = 1;
+  let registros = [], pipWindow = null;
+
+  function formatear(ms, sinCentesimas = false) {
+    let horas = Math.floor(ms / 3600000);
+    let min = Math.floor((ms % 3600000) / 60000);
+    let seg = Math.floor((ms % 60000) / 1000);
+    let cen = Math.floor((ms % 1000) / 10);
+    let sMin = String(min).padStart(2, '0'), sSeg = String(seg).padStart(2, '0'), sCen = String(cen).padStart(2, '0');
+    if (sinCentesimas) return horas > 0 ? `${String(horas).padStart(2, '0')}:${sMin}:${sSeg}` : `${sMin}:${sSeg}`;
+    return horas > 0 ? `${String(horas).padStart(2, '0')}:${sMin}:${sSeg}.${sCen}` : `${sMin}:${sSeg}.${sCen}`;
+  }
+
+  function actualizarStatsHoy(tramoEnCursoMs = 0) {
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+    let trabActual = esTrabajo ? totalA + tramoEnCursoMs : totalA;
+    let descActual = !esTrabajo ? totalB + tramoEnCursoMs : totalB;
+    let totalHoy = trabActual + descActual;
+
+    let pctHoy = totalHoy > 0 ? Math.round((trabActual / totalHoy) * 100) : 0;
+
+    let maxBloque = 0;
+    let numBloquesTrabajo = 0;
+    let numPausas = 0;
+
+    registros.forEach(r => {
+      let ms = Math.round(parseFloat(r.segundos) * 1000);
+      if (r.tipo === 'Trabajo') {
+        numBloquesTrabajo++;
+        if (ms > maxBloque) maxBloque = ms;
+      } else {
+        numPausas++;
+      }
+    });
+
+    if (tramoEnCursoMs > 0) {
+      if (esTrabajo) {
+        numBloquesTrabajo++;
+        if (tramoEnCursoMs > maxBloque) maxBloque = tramoEnCursoMs;
+      } else {
+        numPausas++;
+      }
+    }
+
+    let mediaBloque = numBloquesTrabajo > 0 ? Math.round(trabActual / numBloquesTrabajo) : 0;
+
+    document.getElementById('hoy-ratio').innerText = `${pctHoy}% Trabajo`;
+    document.getElementById('hoy-barra-ratio').style.width = `${pctHoy}%`;
+    document.getElementById('hoy-max-bloque').innerText = formatear(maxBloque, true);
+    document.getElementById('hoy-media-bloque').innerText = formatear(mediaBloque, true);
+    document.getElementById('hoy-pausas').innerText = numPausas;
+
+        if (pipWindow && !pipWindow.closed) {
+      let pipSub = pipWindow.document.getElementById('pip-sub');
+            if (pipSub) pipSub.innerText = `Total: ${formatear(totalHoy, true)}  |  ${pctHoy}%`;
+    }
+
+  }
+
+
+  function actualizar() {
+    let tramoActual = (Date.now() - inicio) + acumuladoTramo;
+    let textoTramo = formatear(tramoActual), textoCorto = formatear(tramoActual, true);
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+
+    document.getElementById('display-actual').innerText = textoTramo;
+    if (esTrabajo) {
+      document.getElementById('total-A').innerText = formatear(totalA + tramoActual);
+      document.title = `⚫ ${textoCorto} - Trabajo`;
+    } else {
+      document.getElementById('total-B').innerText = formatear(totalB + tramoActual);
+      document.title = `🟢 ${textoCorto} - Pausa`;
+    }
+    if (pipWindow && !pipWindow.closed) {
+      let pipDisplay = pipWindow.document.getElementById('pip-display');
+      if (pipDisplay) pipDisplay.innerText = textoCorto;
+    }
+    actualizarStatsHoy(tramoActual);
+  }
+
+  function sincronizarEstadoVisual() {
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+    let btn = document.getElementById('btn-iniciar');
+    let indicador = document.getElementById('indicador');
+
+    btn.innerText = intervalo ? '⏸' : '▶';
+    btn.style.backgroundColor = intervalo ? '#d39e00' : '#28a745';
+    indicador.innerText = esTrabajo ? 'Midiendo: Trabajo' : 'Midiendo: Pausa';
+    indicador.className = esTrabajo ? 'turno-indicador activo-A' : 'turno-indicador activo-B';
+
+    if (!intervalo) {
+      let textoCorto = formatear(acumuladoTramo, true);
+      document.title = acumuladoTramo === 0 ? '⏱️ FocusTimer — Trabajo y Pausa' : `⏸ ${textoCorto} (${esTrabajo ? 'Trabajo' : 'Pausa'})`;
+    }
+    if (pipWindow && !pipWindow.closed) {
+      let pInd = pipWindow.document.getElementById('pip-ind');
+      let pBtn = pipWindow.document.getElementById('pip-play');
+      let pDisp = pipWindow.document.getElementById('pip-display');
+      if (pInd) { pInd.innerText = esTrabajo ? '⚫ TRABAJO' : '🟢 PAUSA'; pInd.style.color = esTrabajo ? '#fff' : '#4ade80'; }
+      if (pBtn) pBtn.innerText = intervalo ? '⏸' : '▶';
+      if (pDisp && !intervalo) pDisp.innerText = formatear(acumuladoTramo, true);
+    }
+    if (!intervalo) actualizarStatsHoy(acumuladoTramo);
+  }
+
+  function guardarEstado() {
+    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
+    let estado = { totalA, totalB, numeroVuelta, acumuladoTramo: tramoActual, registros };
+    localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(estado));
+  }
+
+  function restaurarEstado() {
+    let guardado = localStorage.getItem('cronometro_trabajo_descanso');
+    if (!guardado) return;
+    try {
+      let e = JSON.parse(guardado);
+      totalA = e.totalA || 0; totalB = e.totalB || 0;
+      numeroVuelta = e.numeroVuelta || 1; acumuladoTramo = e.acumuladoTramo || 0;
+      registros = e.registros || [];
+
+      let esTrabajo = (numeroVuelta % 2 !== 0);
+      document.getElementById('display-actual').innerText = formatear(acumuladoTramo);
+      document.getElementById('total-A').innerText = formatear(esTrabajo ? totalA + acumuladoTramo : totalA);
+      document.getElementById('total-B').innerText = formatear(!esTrabajo ? totalB + acumuladoTramo : totalB);
+      document.getElementById('historial').innerHTML = '';
+      registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+      sincronizarEstadoVisual();
+    } catch (err) { console.error(err); }
+  }
+
+  function iniciarPausar() {
+    if (!intervalo) {
+      inicio = Date.now();
+      intervalo = setInterval(actualizar, 50);
+    } else {
+      acumuladoTramo += Date.now() - inicio;
+      clearInterval(intervalo);
+      intervalo = null;
+    }
+    sincronizarEstadoVisual();
+    guardarEstado();
+  }
+
+  function cambiarVuelta() {
+    if (!intervalo && acumuladoTramo === 0) return;
+    let ahora = Date.now();
+    let duracionTramo = intervalo ? (ahora - inicio) + acumuladoTramo : acumuladoTramo;
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+    let categoria = esTrabajo ? 'Trabajo' : 'Pausa';
+
+    if (esTrabajo) { totalA += duracionTramo; document.getElementById('total-A').innerText = formatear(totalA); }
+    else { totalB += duracionTramo; document.getElementById('total-B').innerText = formatear(totalB); }
+
+    registros.push({ numero: numeroVuelta, tipo: categoria, duracionFormateada: formatear(duracionTramo), segundos: (duracionTramo / 1000).toFixed(2) });
+    agregarFilaHistorial(numeroVuelta, categoria, formatear(duracionTramo));
+
+    numeroVuelta++; acumuladoTramo = 0; inicio = ahora;
+    document.getElementById('display-actual').innerText = '00:00.00';
+    sincronizarEstadoVisual();
+    guardarEstado();
+  }
+
+  function agregarFilaHistorial(num, categoria, tiempoTexto) {
+    let esTrabajo = (categoria === 'Trabajo');
+    let li = document.createElement('li');
+    li.innerHTML = `<span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria}</span><span>${tiempoTexto}</span>`;
+    document.getElementById('historial').prepend(li);
+  }
+
+  function reiniciar() {
+    if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Seguro que quieres borrar los tiempos actuales de hoy?")) return;
+    clearInterval(intervalo);
+    intervalo = null; inicio = 0; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1; registros = [];
+    localStorage.removeItem('cronometro_trabajo_descanso');
+    document.getElementById('display-actual').innerText = '00:00.00';
+    document.getElementById('total-A').innerText = '00:00.00';
+    document.getElementById('total-B').innerText = '00:00.00';
+    document.getElementById('historial').innerHTML = '';
+    sincronizarEstadoVisual();
+  }
+
+    async function abrirMiniVentana() {
+    if (!('documentPictureInPicture' in window)) {
+      alert("Tu navegador no soporta la mini ventana flotante (funciona en Chrome y Edge).");
+      return;
+    }
+    if (pipWindow && !pipWindow.closed) { pipWindow.close(); return; }
+
+    pipWindow = await documentPictureInPicture.requestWindow({ width: 250, height: 155 });
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
+    let tiempoInicial = formatear(tramoActual, true);
+
+    let trabHoy = esTrabajo ? totalA + tramoActual : totalA;
+    let descHoy = !esTrabajo ? totalB + tramoActual : totalB;
+    let pctInicial = (trabHoy + descHoy) > 0 ? Math.round((trabHoy / (trabHoy + descHoy)) * 100) : 0;
+
+    pipWindow.document.body.innerHTML = `
+      <style>
+        body { margin: 0; padding: 10px; background: #121212; color: white; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; box-sizing: border-box; user-select: none; }
+        #pip-ind { font-size: 0.85em; font-weight: bold; color: ${esTrabajo ? '#fff' : '#4ade80'}; }
+        #pip-display { font-size: 2.2em; font-weight: bold; margin: 2px 0; font-variant-numeric: tabular-nums; }
+        #pip-sub { font-size: 0.8em; color: #bbb; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+        .pip-btns { display: flex; gap: 8px; }
+        button { padding: 6px 14px; font-size: 0.9em; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; color: white; }
+        #pip-play { background: #28a745; }
+        #pip-switch { background: #4a4a4a; border: 1px solid #666; }
+      </style>
+      <div id="pip-ind">${esTrabajo ? '⚫ TRABAJO' : '🟢 PAUSA'}</div>
+      <div id="pip-display">${tiempoInicial}</div>
+            <div id="pip-sub">Total: ${formatear(trabHoy + descHoy, true)} &nbsp;|&nbsp; ${pctInicial}%</div>
+      <div class="pip-btns">
+        <button id="pip-play">${intervalo ? '⏸' : '▶'}</button>
+        <button id="pip-switch">Cambiar</button>
+      </div>`;
+
+    pipWindow.document.getElementById('pip-play').onclick = () => iniciarPausar();
+    pipWindow.document.getElementById('pip-switch').onclick = () => cambiarVuelta();
+    pipWindow.document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); (!intervalo && acumuladoTramo === 0) ? iniciarPausar() : cambiarVuelta(); }
+      else if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); iniciarPausar(); }
+    });
+  }
+
+  function descargarExcel() {
+    if (intervalo) iniciarPausar();
+    let regExport = [...registros], expA = totalA, expB = totalB;
+
+    if (acumuladoTramo > 0) {
+      let esTrabajo = (numeroVuelta % 2 !== 0);
+      if (esTrabajo) expA += acumuladoTramo; else expB += acumuladoTramo;
+      regExport.push({ numero: numeroVuelta, tipo: esTrabajo ? 'Trabajo' : 'Pausa', duracionFormateada: formatear(acumuladoTramo), segundos: (acumuladoTramo / 1000).toFixed(2) });
+    }
+    if (regExport.length === 0) { alert("No hay tiempos registrados para descargar."); return; }
+
+    let csv = "\uFEFFTramo,Tipo,Tiempo (MM:SS.cc),Segundos Totales\n";
+    regExport.forEach(r => { csv += `${r.numero},${r.tipo},${r.duracionFormateada},${r.segundos}\n`; });
+    csv += `\nRESUMEN TOTAL,,,\nTotal Trabajo,,${formatear(expA)},${(expA / 1000).toFixed(2)}\nTotal Pausa,,${formatear(expB)},${(expB / 1000).toFixed(2)}\n`;
+
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    link.download = `Tiempos_Trabajo_Pausa_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+  }
+
+  function cargarExcel(event) {
+    let archivo = event.target.files.item(0);
+    if (!archivo) return;
+    if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Reemplazar los tiempos actuales con los del archivo?")) { event.target.value = ""; return; }
+
+    let lector = new FileReader();
+    lector.onload = function(e) {
+      let lineas = e.target.result.replace(/^\uFEFF/, '').split(/\r?\n/);
+            let nuevos = [], nA = 0, nB = 0;
+
+      for (let i = 1; i < lineas.length; i++) {
+        let linea = lineas.at(i).trim();
+        if (!linea || linea.startsWith("RESUMEN TOTAL")) break;
+        let cols = linea.split(linea.includes(';') ? ';' : ',');
+        if (cols.length >= 4) {
+          let num = parseInt(cols.at(0).trim()), tipo = cols.at(1).trim(), tFmt = cols.at(2).trim(), seg = parseFloat(cols.at(3).trim().replace(',', '.'));
+          if (!isNaN(num) && (tipo === 'Trabajo' || (tipo === 'Pausa' || tipo === 'Descanso')) && !isNaN(seg)) {
+            let ms = Math.round(seg * 1000);
+            if (tipo === 'Trabajo') nA += ms; else nB += ms;
+            nuevos.push({ numero: num, tipo, duracionFormateada: tFmt, segundos: seg.toFixed(2) });
+          }
+        }
+      }
+      if (nuevos.length === 0) { alert("No se encontraron tramos válidos."); event.target.value = ""; return; }
+
+      clearInterval(intervalo); intervalo = null; inicio = 0; acumuladoTramo = 0;
+      totalA = nA; totalB = nB; registros = nuevos; numeroVuelta = registros.at(-1).numero + 1;
+      document.getElementById('display-actual').innerText = '00:00.00';
+      document.getElementById('total-A').innerText = formatear(totalA);
+      document.getElementById('total-B').innerText = formatear(totalB);
+      document.getElementById('historial').innerHTML = '';
+      registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+      sincronizarEstadoVisual();
+      guardarEstado();
+      event.target.value = "";
+    };
+    lector.readAsText(archivo, 'UTF-8');
+  }
+
+  function obtenerLunesDeSemana(fechaISO) {
+    let f = new Date(fechaISO + 'T12:00:00');
+    let dia = f.getDay();
+    let diff = f.getDate() - dia + (dia === 0 ? -6 : 1);
+    return new Date(f.setDate(diff)).toISOString().slice(0, 10);
+  }
+
+  function formatearRangoSemana(lunesISO) {
+    let lunes = new Date(lunesISO + 'T12:00:00');
+    let domingo = new Date(lunes);
+    domingo.setDate(lunes.getDate() + 6);
+    let opc = { day: '2-digit', month: 'short' };
+    return `Sem. ${lunes.toLocaleDateString('es-ES', opc)} - ${domingo.toLocaleDateString('es-ES', opc)}`;
+  }
+
+  function guardarRegistroEnHistorial(fechaISO, trabajoMs, descansoMs, maxBloqueMs = 0, numPausas = 0, sumarSiExiste = true) {
+    let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
+    let idx = historial.findIndex(d => d.fechaISO === fechaISO);
+
+    if (idx !== -1 && sumarSiExiste) {
+      historial[idx].trabajoMs += trabajoMs;
+      historial[idx].descansoMs += descansoMs;
+      historial[idx].maxBloqueMs = Math.max(historial[idx].maxBloqueMs || 0, maxBloqueMs);
+      historial[idx].numPausas = (historial[idx].numPausas || 0) + numPausas;
+    } else if (idx !== -1) {
+      historial[idx] = { fechaISO, trabajoMs, descansoMs, maxBloqueMs, numPausas };
+    } else {
+      historial.push({ fechaISO, trabajoMs, descansoMs, maxBloqueMs, numPausas });
+    }
+    historial.sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
+    localStorage.setItem('historial_v2_crono', JSON.stringify(historial));
+    actualizarSelectorSemanas(obtenerLunesDeSemana(fechaISO));
+  }
+
+  function guardarDiaEnSemana() {
+    if (intervalo) iniciarPausar();
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+    let finalA = esTrabajo ? totalA + acumuladoTramo : totalA;
+    let finalB = !esTrabajo ? totalB + acumuladoTramo : totalB;
+    if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para guardar."); return; }
+
+    let maxBloque = 0, pausas = 0;
+    registros.forEach(r => {
+      let ms = Math.round(parseFloat(r.segundos) * 1000);
+      if (r.tipo === 'Trabajo' && ms > maxBloque) maxBloque = ms;
+      if ((r.tipo === 'Pausa' || r.tipo === 'Descanso')) pausas++;
+    });
+    if (acumuladoTramo > 0) {
+      if (esTrabajo && acumuladoTramo > maxBloque) maxBloque = acumuladoTramo;
+      if (!esTrabajo) pausas++;
+    }
+
+    let hoyISO = new Date().toISOString().slice(0, 10);
+    guardarRegistroEnHistorial(hoyISO, finalA, finalB, maxBloque, pausas, true);
+
+    registros = []; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1;
+    localStorage.removeItem('cronometro_trabajo_descanso');
+    document.getElementById('display-actual').innerText = '00:00.00';
+    document.getElementById('total-A').innerText = '00:00.00';
+    document.getElementById('total-B').innerText = '00:00.00';
+    document.getElementById('historial').innerHTML = '';
+    sincronizarEstadoVisual();
+  }
+
+  function importarCSVsASemana(event) {
+    let archivos = Array.from(event.target.files);
+    if (archivos.length === 0) return;
+
+    let procesados = 0;
+    archivos.forEach(archivo => {
+      let matchFecha = archivo.name.match(/(\d{4}-\d{2}-\d{2})/);
+      let fechaISO = matchFecha ? matchFecha.at(1) : new Date(archivo.lastModified).toISOString().slice(0, 10);
+
+      let lector = new FileReader();
+      lector.onload = function(e) {
+        let lineas = e.target.result.replace(/^\uFEFF/, '').split(/\r?\n/);
+        let trabMs = 0, descMs = 0, maxBloque = 0, pausas = 0;
+
+        for (let i = 1; i < lineas.length; i++) {
+          let linea = lineas.at(i).trim();
+          if (!linea || linea.startsWith("RESUMEN TOTAL")) break;
+          let cols = linea.split(linea.includes(';') ? ';' : ',');
+          if (cols.length >= 4) {
+            let tipo = cols.at(1).trim(), seg = parseFloat(cols.at(3).trim().replace(',', '.'));
+            if (!isNaN(seg)) {
+              let ms = Math.round(seg * 1000);
+              if (tipo === 'Trabajo') { trabMs += ms; if (ms > maxBloque) maxBloque = ms; }
+              else if ((tipo === 'Pausa' || tipo === 'Descanso')) { descMs += ms; pausas++; }
+            }
+          }
+        }
+        if (trabMs > 0 || descMs > 0) guardarRegistroEnHistorial(fechaISO, trabMs, descMs, maxBloque, pausas, false);
+        procesados++;
+        if (procesados === archivos.length) event.target.value = "";
+      };
+      lector.readAsText(archivo, 'UTF-8');
+    });
+  }
+
+  function toggleFormManual() {
+    let form = document.getElementById('form-manual-semana');
+    let visible = form.style.display === 'block';
+    form.style.display = visible ? 'none' : 'block';
+    if (!visible && !document.getElementById('manual-fecha').value) {
+      document.getElementById('manual-fecha').value = new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  function textoAMs(texto) {
+    if (!texto || !texto.trim()) return 0;
+    let partes = texto.trim().split(':');
+    return ((parseInt(partes.at(0)) || 0) * 3600000) + ((parseInt(partes.at(1)) || 0) * 60000);
+  }
+
+  function agregarDiaManual() {
+    let fechaISO = document.getElementById('manual-fecha').value;
+    let msTrabajo = textoAMs(document.getElementById('manual-trabajo').value);
+    let msPausa = textoAMs(document.getElementById('manual-descanso').value);
+    if (!fechaISO || (msTrabajo === 0 && msPausa === 0)) { alert("Introduce fecha y tiempo válido (HH:MM)."); return; }
+
+    guardarRegistroEnHistorial(fechaISO, msTrabajo, msPausa, msTrabajo, msPausa > 0 ? 1 : 0, true);
+    document.getElementById('manual-trabajo').value = '';
+    document.getElementById('manual-descanso').value = '';
+    document.getElementById('form-manual-semana').style.display = 'none';
+  }
+
+  function borrarDiaSemana(fechaISO) {
+    if (!confirm("¿Eliminar este día del historial?")) return;
+    let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]').filter(d => d.fechaISO !== fechaISO);
+    localStorage.setItem('historial_v2_crono', JSON.stringify(historial));
+    actualizarSelectorSemanas();
+  }
+
+  function actualizarSelectorSemanas(semanaSeleccionar = null) {
+    let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
+    let select = document.getElementById('selector-semana');
+    let hoyLunes = obtenerLunesDeSemana(new Date().toISOString().slice(0, 10));
+
+    let semanasSet = new Set([hoyLunes]);
+    historial.forEach(d => semanasSet.add(obtenerLunesDeSemana(d.fechaISO)));
+    let semanasOrd = Array.from(semanasSet).sort((a, b) => b.localeCompare(a));
+    let valorPrevio = semanaSeleccionar || select.value || hoyLunes;
+
+    select.innerHTML = '';
+    semanasOrd.forEach(lunesISO => {
+      let opt = document.createElement('option');
+      opt.value = lunesISO;
+      opt.innerText = (lunesISO === hoyLunes) ? `Esta semana (${formatearRangoSemana(lunesISO).replace('Sem. ', '')})` : formatearRangoSemana(lunesISO);
+      select.appendChild(opt);
+    });
+    if (semanasOrd.includes(valorPrevio)) select.value = valorPrevio;
+    renderizarTablaSemana();
+  }
+
+    function renderizarTablaSemana() {
+    let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
+    let semanaElegida = document.getElementById('selector-semana').value;
+    let diasSemana = historial.filter(d => obtenerLunesDeSemana(d.fechaISO) === semanaElegida);
+
+    let tbody = document.getElementById('tabla-semana-body');
+    tbody.innerHTML = '';
+    let sumA = 0, sumB = 0, maxBloqueSemana = 0, totalPausas = 0;
+
+    diasSemana.forEach(dia => {
+      sumA += dia.trabajoMs; sumB += dia.descansoMs;
+      if ((dia.maxBloqueMs || 0) > maxBloqueSemana) maxBloqueSemana = dia.maxBloqueMs;
+      let pausasDia = dia.numPausas || 0;
+      totalPausas += pausasDia;
+
+      let totalDia = dia.trabajoMs + dia.descansoMs;
+      let pctDia = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
+      let fechaBonita = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: '2-digit' });
+
+      let tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #2e2e2e';
+      tr.innerHTML = `
+        <td style="text-transform: capitalize;">${fechaBonita}</td>
+        <td>${formatear(dia.trabajoMs, true)}</td>
+        <td style="color: #4ade80;">${formatear(dia.descansoMs, true)}</td>
+        <td style="color: #4ade80;">${pausasDia}</td>
+        <td style="color: #bbb;">${pctDia}%</td>
+        <td style="text-align: right;"><button onclick="borrarDiaSemana('${dia.fechaISO}')" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em;">✕</button></td>`;
+      tbody.appendChild(tr);
+    });
+
+    let totalGeneral = sumA + sumB;
+    let ratioGlobal = totalGeneral > 0 ? Math.round((sumA / totalGeneral) * 100) : 0;
+    let mediaDiaria = diasSemana.length > 0 ? Math.round(sumA / diasSemana.length) : 0;
+    let mediaPausas = diasSemana.length > 0 ? (totalPausas / diasSemana.length).toFixed(1).replace(/\.0$/, '') : '0';
+
+    document.getElementById('semana-total-trabajo').innerText = formatear(sumA, true);
+    document.getElementById('semana-total-descanso').innerText = formatear(sumB, true);
+    document.getElementById('semana-total-pausas').innerText = totalPausas;
+    document.getElementById('semana-total-ratio').innerText = totalGeneral > 0 ? `${ratioGlobal}%` : '-';
+    document.getElementById('stat-ratio').innerText = `${ratioGlobal}% Trabajo`;
+    document.getElementById('barra-ratio').style.width = `${ratioGlobal}%`;
+    document.getElementById('stat-media').innerText = formatear(mediaDiaria, true);
+    document.getElementById('stat-dias-activos').innerText = `${diasSemana.length} ${diasSemana.length === 1 ? 'día activo' : 'días activos'}`;
+    document.getElementById('stat-max-bloque').innerText = formatear(maxBloqueSemana, true);
+    document.getElementById('stat-pausas').innerText = `${mediaPausas} / día`;
+  }
+
+
+  function descargarSemanaExcel() {
+    let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
+    let semanaElegida = document.getElementById('selector-semana').value;
+    let diasSemana = historial.filter(d => obtenerLunesDeSemana(d.fechaISO) === semanaElegida);
+    if (diasSemana.length === 0) { alert("No hay datos en esta semana para exportar."); return; }
+
+    let csv = "\uFEFFFecha,Trabajo,Pausa,% Enfoque,Bloque Maximo,Pausas\n";
+    let sumA = 0, sumB = 0;
+    diasSemana.forEach(d => {
+      sumA += d.trabajoMs; sumB += d.descansoMs;
+      let pct = (d.trabajoMs + d.descansoMs) > 0 ? Math.round((d.trabajoMs / (d.trabajoMs + d.descansoMs)) * 100) : 0;
+      csv += `${d.fechaISO},${formatear(d.trabajoMs, true)},${formatear(d.descansoMs, true)},${pct}%,${formatear(d.maxBloqueMs || 0, true)},${d.numPausas || 0}\n`;
+    });
+    let pctTotal = (sumA + sumB) > 0 ? Math.round((sumA / (sumA + sumB)) * 100) : 0;
+    csv += `\nTOTAL SEMANA,${formatear(sumA, true)},${formatear(sumB, true)},${pctTotal}%,,\n`;
+
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    link.download = `Resumen_Semana_${semanaElegida}.csv`;
+    link.click();
+  }
+
+  setInterval(() => { if (intervalo) guardarEstado(); }, 1000);
+  window.addEventListener('beforeunload', guardarEstado);
+  window.addEventListener('DOMContentLoaded', () => { restaurarEstado(); actualizarSelectorSemanas(); });
+
+  document.addEventListener('keydown', function(event) {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      (!intervalo && acumuladoTramo === 0) ? iniciarPausar() : cambiarVuelta();
+    } else if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+      event.preventDefault();
+      iniciarPausar();
+    }
+  });
+</script>
+</body>
+</html>
+
