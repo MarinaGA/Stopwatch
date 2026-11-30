@@ -511,7 +511,7 @@
 
     // 5. Si el tramo en curso quedó del mismo tipo que el último de la lista, absorberlo para mantener la alternancia
     let esTrabajoActual = (numeroVuelta % 2 !== 0);
-    let tipoActual = esTrabajoActual ? 'Trabajo' : 'Descanso';
+    let tipoActual = esTrabajoActual ? 'Trabajo' : 'Pausa';
     
     if (registros.length > 0 && registros.at(-1).tipo === tipoActual) {
       let ultimo = registros.pop();
