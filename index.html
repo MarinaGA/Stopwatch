@@ -119,6 +119,8 @@
       <h3 style="margin: 0; font-size: 1.05em; color: #f0f0f0;">🌍 General</h3>
       <select id="filtro-general" onchange="cambiarFiltroGeneral()" style="background: #2c2c2c; color: white; border: 1px solid #555; padding: 4px 8px; border-radius: 6px; font-size: 0.82em; cursor: pointer;">
         <option value="todo">Todo el historial</option>
+        <option value="1w">Última semana</option>
+        <option value="2w">Últimas 2 semanas</option>
         <option value="1m">Último mes</option>
         <option value="3m">Últimos 3 meses</option>
         <option value="6m">Últimos 6 meses</option>
@@ -906,7 +908,13 @@
     let fechaLimiteISO = null;
     let fechaFinISO = null;
 
-    if (filtro === '1m') {
+     if (filtro === '1w') {
+      let d = new Date(hoy); d.setDate(d.getDate() - 7);
+      fechaLimiteISO = d.toISOString().slice(0, 10);
+    } else if (filtro === '2w') {
+      let d = new Date(hoy); d.setDate(d.getDate() - 14);
+      fechaLimiteISO = d.toISOString().slice(0, 10);
+    } else if (filtro === '1m') {
       let d = new Date(hoy); d.setMonth(d.getMonth() - 1);
       fechaLimiteISO = d.toISOString().slice(0, 10);
     } else if (filtro === '3m') {
