@@ -244,6 +244,12 @@
   </table>
 </div>
 
+<div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 40px; flex-wrap: wrap;">
+  <button onclick="exportarCopiaCompleta()" style="background-color: #2b579a; color: white; padding: 8px 14px; font-size: 0.85em;" title="Guarda todo tu historial semanal y el día actual en un archivo">🛡️ Exportar Copia (.json)</button>
+  <button onclick="document.getElementById('input-backup').click()" style="background-color: #3a3a3a; color: white; padding: 8px 14px; font-size: 0.85em; border: 1px solid #555;" title="Restaura todo desde un archivo de copia de seguridad">🔄 Restaurar Copia (.json)</button>
+  <input type="file" id="input-backup" accept=".json" style="display: none;" onchange="importarCopiaCompleta(event)">
+</div>
+
 <script>
     let inicio = 0, acumuladoTramo = 0, intervalo = null;
   let totalA = 0, totalB = 0, numeroVuelta = 1;
