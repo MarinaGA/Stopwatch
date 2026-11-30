@@ -59,6 +59,11 @@
 </head>
 <body>
 
+  <div style="text-align: right; margin-bottom: 5px;">
+  <button onclick="abrirGuia()" style="background: #222; color: #bbb; border: 1px solid #444; padding: 6px 12px; font-size: 0.85em; border-radius: 20px;">❓ Guía / Help</button>
+</div>
+
+
 <div class="layout-principal">
 
   <!-- COLUMNA IZQUIERDA (Cronómetro, Totales, Historial y Botones) -->
@@ -249,6 +254,69 @@
   <button onclick="document.getElementById('input-backup').click()" style="background-color: #3a3a3a; color: white; padding: 8px 14px; font-size: 0.85em; border: 1px solid #555;" title="Restaura todo desde un archivo de copia de seguridad">🔄 Restaurar Copia (.json)</button>
   <input type="file" id="input-backup" accept=".json" style="display: none;" onchange="importarCopiaCompleta(event)">
 </div>
+
+<!-- VENTANA EMERGENTE (MODAL) DE GUÍA -->
+<div id="modal-guia" onclick="if(event.target === this) cerrarGuia()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
+  <div style="background: #1e1e1e; border: 1px solid #444; border-radius: 14px; max-width: 540px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 24px; text-align: left; color: #e0e0e0; box-shadow: 0 10px 30px rgba(0,0,0,0.7);">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 16px;">
+      <h2 id="guia-titulo" style="margin: 0; font-size: 1.25em; color: #fff;">⏱️ Guía de FocusTimer</h2>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button onclick="cambiarIdiomaGuia('es')" id="btn-lang-es" style="background: #28a745; color: white; padding: 4px 10px; font-size: 0.8em;">ES</button>
+        <button onclick="cambiarIdiomaGuia('en')" id="btn-lang-en" style="background: #333; color: #ccc; padding: 4px 10px; font-size: 0.8em;">EN</button>
+        <button onclick="cerrarGuia()" style="background: transparent; color: #999; font-size: 1.3em; padding: 0 6px;">✕</button>
+      </div>
+    </div>
+
+    <!-- CONTENIDO EN ESPAÑOL -->
+    <div id="guia-contenido-es" style="font-size: 0.92em; line-height: 1.55;">
+      <h4 style="color: #4ade80; margin: 12px 0 6px 0;">🎯 Controles y Atajos</h4>
+      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Barra Espaciadora:</b> Inicia el cronómetro o alterna al instante entre <b>Trabajo</b> y <b>Pausa</b>.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Tecla Enter:</b> Pausa o reanuda el tramo actual.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>🪟 Mini Ventana:</b> Abre un contador flotante siempre visible encima de otras ventanas (disponible en Chrome y Edge).</li>
+      </ul>
+
+      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">💾 Guardado y Excel</h4>
+      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Autoguardado:</b> Tus tiempos se guardan solos en este navegador aunque cierres la pestaña.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>💾 Cerrar Día:</b> Guarda el resumen de hoy en las estadísticas semanales y deja el contador a cero para mañana.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Excel (.csv):</b> Descarga tu jornada o carga un archivo previo para seguir sumando tiempo.</li>
+      </ul>
+
+      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">📊 Estadísticas y Copias</h4>
+      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>📂 Importar CSVs:</b> Selecciona varios archivos diarios a la vez y se ordenarán automáticamente en su semana.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>🛡️ Copia (.json):</b> Exporta o restaura todo tu historial completo para moverlo a otro navegador o dispositivo.</li>
+      </ul>
+    </div>
+
+    <!-- CONTENIDO EN INGLÉS -->
+    <div id="guia-contenido-en" style="display: none; font-size: 0.92em; line-height: 1.55;">
+      <h4 style="color: #4ade80; margin: 12px 0 6px 0;">🎯 Controls & Shortcuts</h4>
+      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Spacebar:</b> Starts the timer or toggles immediately between <b>Work</b> and <b>Break</b>.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Enter Key:</b> Pauses or resumes the current interval.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>🪟 Mini Window:</b> Opens an always-on-top floating timer over other apps (Chrome & Edge).</li>
+      </ul>
+
+      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">💾 Auto-Save & Excel</h4>
+      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Auto-Save:</b> Your progress is stored privately in your browser even if you close the tab.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>💾 Close Day:</b> Archives today's totals into your weekly stats and resets the daily timer.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>Excel (.csv):</b> Export daily splits or upload a previous CSV to resume tracking.</li>
+      </ul>
+
+      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">📊 Analytics & Backups</h4>
+      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>📂 Import CSVs:</b> Bulk-select multiple daily files to automatically populate past weeks.</li>
+        <li style="padding: 4px 0; border: none; display: list-item;"><b>🛡️ Backup (.json):</b> Export or restore your entire database across different browsers or devices.</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
 
 <script>
     let inicio = 0, acumuladoTramo = 0, intervalo = null;
@@ -884,6 +952,30 @@
 
 
   window.addEventListener('DOMContentLoaded', () => { restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();});
+
+  function abrirGuia() {
+    document.getElementById('modal-guia').style.display = 'flex';
+  }
+
+  function cerrarGuia() {
+    document.getElementById('modal-guia').style.display = 'none';
+  }
+
+  function cambiarIdiomaGuia(lang) {
+    let es = (lang === 'es');
+    document.getElementById('guia-contenido-es').style.display = es ? 'block' : 'none';
+    document.getElementById('guia-contenido-en').style.display = es ? 'none' : 'block';
+    document.getElementById('guia-titulo').innerText = es ? '⏱️ Guía de FocusTimer' : '⏱️ FocusTimer Guide';
+    document.getElementById('btn-lang-es').style.background = es ? '#28a745' : '#333';
+    document.getElementById('btn-lang-es').style.color = es ? 'white' : '#ccc';
+    document.getElementById('btn-lang-en').style.background = !es ? '#28a745' : '#333';
+    document.getElementById('btn-lang-en').style.color = !es ? 'white' : '#ccc';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') cerrarGuia();
+  });
+
 
   document.addEventListener('keydown', function(event) {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
