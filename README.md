@@ -18,10 +18,11 @@ Una aplicación web ligera, gratuita y sin dependencias diseñada para medir jor
 * **Mini Ventana Flotante (Picture-in-Picture):** Pulsando **🪟 Mini** (en Chrome o Edge) se abre una ventana compacta que permanece siempre visible por encima de otras aplicaciones, mostrando el tramo actual, el tiempo total acumulado del día y el porcentaje de enfoque.
 * **Indicador en pestaña:** El título del navegador se actualiza en tiempo real con el estado y el contador para verlo desde la barra de tareas.
 
-### 💾 Persistencia y Gestión de Archivos (CSV / Excel)
+### 💾 Persistencia, Excel y Copias de Seguridad
 * **Autoguardado automático:** Utiliza `localStorage` para conservar todos los tiempos, tramos y el estado en curso aunque recargues o cierres el navegador. Solo se borra al confirmar el reinicio o al cerrar el día.
 * **Exportación diaria a Excel (`.csv`):** Descarga el desglose completo de cada tramo y los totales del día separados por comas. Si hay un tramo pausado sin cerrar al exportar, se incluye automáticamente en el cálculo.
 * **Carga y continuación:** Permite subir un archivo `.csv` exportado previamente para restaurar una sesión y seguir sumando tiempo desde ese punto.
+* **Copia de Seguridad Completa (`.json`):** Permite exportar toda la base de datos local (historial semanal, sesión en curso y preferencias de filtros) en un único archivo `.json` para migrar o restaurar todos tus datos en otro navegador o dispositivo al instante.
 
 ### 📊 Estadísticas en Tiempo Real e Histórico
 * **Panel de Hoy:** Muestra en vivo el **% de Enfoque** de la jornada actual mediante una barra visual.
@@ -60,10 +61,11 @@ A lightweight, zero-dependency web application built to track work sessions usin
 * **Floating Mini Window (Picture-in-Picture):** Click **🪟 Mini** (supported on Chrome and Edge) to pop out an always-on-top mini timer displaying the active interval, total daily time, and live focus percentage.
 * **Dynamic Tab Title:** Updates the browser tab title in real time so you can monitor your active session from the taskbar.
 
-### 💾 Auto-Save & Excel (CSV) Integration
+### 💾 Auto-Save, Excel (CSV) & Full Backups
 * **Automatic Persistence:** Uses browser `localStorage` to preserve active timers, split history, and settings across page reloads or accidental browser closures.
 * **Daily CSV Export:** Exports a detailed breakdown of all intervals and daily totals in comma-separated `.csv` format (automatically including any paused, unclosed interval).
 * **Session Resume:** Upload any previously exported daily `.csv` file to restore its state and continue tracking from where you left off.
+* **Full Backup & Restore (`.json`):** Export your entire local database (weekly history, active session, and filter settings) into a single `.json` file to migrate or restore everything across browsers and devices effortlessly.
 
 ### 📊 Live & Historical Analytics
 * **Today's Focus Panel:** Displays a real-time **Focus Ratio (%)** progress bar for your ongoing workday.
