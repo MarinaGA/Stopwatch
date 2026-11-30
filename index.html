@@ -457,12 +457,53 @@
     guardarEstado();
   }
 
-  function agregarFilaHistorial(num, categoria, tiempoTexto) {
+    function agregarFilaHistorial(num, categoria, tiempoTexto) {
     let esTrabajo = (categoria === 'Trabajo');
     let li = document.createElement('li');
-    li.innerHTML = `<span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria}</span><span>${tiempoTexto}</span>`;
+    li.innerHTML = `
+      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria}</span>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span>${tiempoTexto}</span>
+        <button onclick="eliminarRegistro(${num})" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em; border: none; cursor: pointer;" title="Eliminar este tramo">✕</button>
+      </div>
+    `;
     document.getElementById('historial').prepend(li);
   }
+
+  function eliminarRegistro(num) {
+    let idx = registros.findIndex(r => r.numero === num);
+    if (idx === -1) return;
+
+    let reg = registros[idx];
+    if (!confirm(`¿Eliminar el tramo #${reg.numero} (${reg.tipo} - ${reg.duracionFormateada})?`)) return;
+
+    let ms = Math.round(parseFloat(reg.segundos) * 1000);
+    if (reg.tipo === 'Trabajo') {
+      totalA = Math.max(0, totalA - ms);
+    } else {
+      totalB = Math.max(0, totalB - ms);
+    }
+
+    registros.splice(idx, 1);
+
+    // Renumerar los tramos restantes para que la lista siga limpia
+    registros.forEach((r, i) => {
+      r.numero = i + 1;
+    });
+
+    // Redibujar la lista y actualizar los totales en pantalla
+    document.getElementById('historial').innerHTML = '';
+    registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+
+    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
+    let esTrabajoActual = (numeroVuelta % 2 !== 0);
+    document.getElementById('total-A').innerText = formatear(esTrabajoActual ? totalA + tramoActual : totalA);
+    document.getElementById('total-B').innerText = formatear(!esTrabajoActual ? totalB + tramoActual : totalB);
+
+    sincronizarEstadoVisual();
+    guardarEstado();
+  }
+
 
   function reiniciar() {
     if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Seguro que quieres borrar los tiempos actuales de hoy?")) return;
