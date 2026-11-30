@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⏱️ FocusTimer — Documentación y Guía</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><circle cx='50' cy='54' r='40' fill='%231e1e1e' stroke='%234ade80' stroke-width='8'/><rect x='42' y='4' width='16' height='8' rx='3' fill='%234ade80'/><line x1='50' y1='54' x2='50' y2='30' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'/><line x1='50' y1='54' x2='68' y2='54' stroke='%234ade80' stroke-width='7' stroke-linecap='round'/></svg>">
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 22px; background-color: #121212; color: #e5e5e5; line-height: 1.65; }
+  .header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #2e2e2e; padding-bottom: 20px; margin-bottom: 28px; }
+  .btn-app { background-color: #28a745; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 0.95em; display: inline-block; transition: opacity 0.2s; }
+  .btn-app:hover { opacity: 0.9; }
+  .lang-switch { display: flex; gap: 6px; }
+  .btn-lang { background: #262626; color: #bbb; border: 1px solid #444; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85em; }
+  .btn-lang.active { background: #4ade80; color: #111; border-color: #4ade80; }
+  .card { background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 12px; padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  h1 { margin: 0; font-size: 1.6em; color: #ffffff; }
+  h2 { color: #4ade80; font-size: 1.2em; margin-top: 0; border-bottom: 1px solid #2a2a2a; padding-bottom: 8px; }
+  ul { padding-left: 20px; margin: 10px 0 0 0; }
+  li { margin-bottom: 8px; }
+  code { background: #262626; padding: 2px 6px; border-radius: 4px; color: #4ade80; font-family: monospace; font-size: 0.92em; }
+  .footer { text-align: center; color: #777; font-size: 0.88em; margin: 35px 0 50px 0; }
+</style>
+</head>
+<body>
+
+<div class="header-bar">
+  <div>
+    <h1>⏱️ FocusTimer</h1>
+    <div id="subtitulo" style="color: #999; font-size: 0.92em;">Cronómetro de Bloques Alternos (Trabajo / Pausa)</div>
+  </div>
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <div class="lang-switch">
+      <button onclick="setLang('es')" id="btn-es" class="btn-lang active">ES</button>
+      <button onclick="setLang('en')" id="btn-en" class="btn-lang">EN</button>
+    </div>
+    <a href="index.html" id="btn-volver" class="btn-app">▶ Abrir Cronómetro</a>
+  </div>
+</div>
+
+<!-- VERSIÓN ESPAÑOL -->
+<div id="doc-es">
+  <div class="card">
+    <p style="margin: 0; font-size: 1.05em;">Una aplicación web ligera, gratuita y sin dependencias diseñada para medir jornadas de trabajo mediante bloques alternos de <b>Trabajo</b> y <b>Pausa</b>, con métricas en tiempo real, modo ventana flotante y seguimiento histórico semanal y global.</p>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Medición y Controles Rápidos</h2>
+    <ul>
+      <li><b>Contadores alternos independientes:</b> Alterna entre <b>Trabajo</b> y <b>Pausa</b> acumulando dos totales separados en pantalla.</li>
+      <li><b>Atajos de teclado:</b> Pulsa <code>Espacio</code> para iniciar el cronómetro o alternar al instante entre Trabajo y Pausa, y <code>Enter</code> para pausar o reanudar el tramo actual.</li>
+      <li><b>🪟 Mini Ventana Flotante (Picture-in-Picture):</b> Disponible en Chrome y Edge. Abre una ventana compacta siempre visible encima de otras aplicaciones con el tramo actual, el tiempo total acumulado del día y el porcentaje de enfoque.</li>
+      <li><b>Indicador en pestaña:</b> El título del navegador se actualiza en tiempo real con el estado y el contador para verlo desde la barra de tareas.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>💾 Persistencia, Excel y Copias de Seguridad</h2>
+    <ul>
+      <li><b>Autoguardado automático:</b> Conserva todos los tiempos, tramos y el estado en curso en tu navegador aunque recargues o cierres la pestaña. Solo se borra al confirmar el reinicio o al cerrar el día.</li>
+      <li><b>💾 Cerrar Día:</b> Guarda los totales de hoy en el historial semanal y deja el contador a cero listo para la siguiente jornada.</li>
+      <li><b>📥 Excel Hoy (.csv):</b> Descarga el desglose completo de cada tramo y los totales del día separados por comas. Si hay un tramo pausado sin cerrar al exportar, se incluye automáticamente.</li>
+      <li><b>📤 Cargar CSV:</b> Sube un archivo <code>.csv</code> exportado previamente para restaurar una sesión y seguir sumando tiempo desde ese punto.</li>
+      <li><b>🛡️ Copia de Seguridad Completa (.json):</b> Exporta toda tu base de datos local (historial semanal, sesión en curso y filtros) en un único archivo para migrar o restaurar tus datos en otro navegador o dispositivo.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📊 Estadísticas en Tiempo Real e Histórico</h2>
+    <ul>
+      <li><b>Panel de Hoy:</b> Muestra en vivo el <b>% de Enfoque</b> de la jornada actual mediante una barra visual.</li>
+      <li><b>Estadísticas Generales con filtros:</b> Métricas globales (% de enfoque, totales acumulados, media diaria de trabajo, bloque máximo de concentración y media de pausas) filtrables por <b>Todo el historial</b>, <b>Último mes</b>, <b>3 meses</b>, <b>6 meses</b>, <b>1 año</b> o un <b>Rango de fechas personalizado</b>.</li>
+      <li><b>Resumen Semanal histórico:</b> Agrupa automáticamente los días cerrados de lunes a domingo con un selector desplegable para consultar semanas anteriores.</li>
+      <li><b>📂 Importar CSVs:</b> Selecciona múltiples archivos diarios a la vez; la app extrae la fecha directamente del nombre del archivo (<code>YYYY-MM-DD</code>) para organizarlos en su semana correspondiente.</li>
+      <li><b>➕ Manual y Excel Semanal:</b> Añade días anteriores a mano y descarga el informe completo de cualquier semana en Excel.</li>
+    </ul>
+  </div>
+
+  <div class="footer">🔒 <b>Privacidad total:</b> No requiere servidores ni cuentas. Todos los datos se almacenan localmente en el navegador de cada usuario.</div>
+</div>
+
+<!-- VERSIÓN INGLÉS -->
+<div id="doc-en" style="display: none;">
+  <div class="card">
+    <p style="margin: 0; font-size: 1.05em;">A lightweight, zero-dependency web application built to track work sessions using alternating <b>Work</b> and <b>Break</b> intervals, featuring live productivity metrics, a floating Picture-in-Picture mini window, and weekly/global historical analytics.</p>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Time Tracking & Shortcuts</h2>
+    <ul>
+      <li><b>Dual Independent Counters:</b> Seamlessly switch between <b>Work</b> and <b>Break</b> intervals while tracking separate cumulative totals.</li>
+      <li><b>Keyboard Shortcuts:</b> Press <code>Spacebar</code> to start the timer or toggle immediately between Work and Break, and <code>Enter</code> to pause or resume the current interval.</li>
+      <li><b>🪟 Floating Mini Window (Picture-in-Picture):</b> Supported on Chrome and Edge. Pops out an always-on-top mini timer displaying the active interval, total daily time, and live focus percentage.</li>
+      <li><b>Dynamic Tab Title:</b> Updates the browser tab title in real time so you can monitor your active session from the taskbar.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>💾 Auto-Save, Excel (CSV) & Full Backups</h2>
+    <ul>
+      <li><b>Automatic Persistence:</b> Uses browser storage to preserve active timers, split history, and settings across page reloads or accidental browser closures.</li>
+      <li><b>💾 Close Day:</b> Archives today's totals into your weekly history and resets the daily timer for your next session.</li>
+      <li><b>📥 Daily CSV Export:</b> Exports a detailed breakdown of all intervals and daily totals in comma-separated format (automatically including any paused, unclosed interval).</li>
+      <li><b>📤 Load CSV:</b> Upload any previously exported daily <code>.csv</code> file to restore its state and continue tracking from where you left off.</li>
+      <li><b>🛡️ Full Backup & Restore (.json):</b> Export your entire local database (weekly history, active session, and filter settings) into a single file to migrate or restore everything across browsers and devices effortlessly.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📊 Live & Historical Analytics</h2>
+    <ul>
+      <li><b>Today's Focus Panel:</b> Displays a real-time <b>Focus Ratio (%)</b> progress bar for your ongoing workday.</li>
+      <li><b>Filterable Global Statistics:</b> Tracks overall focus percentage, cumulative totals, daily work average, longest uninterrupted work block, and daily break average. Filter by <b>All time</b>, <b>Last month</b>, <b>3 months</b>, <b>6 months</b>, <b>1 year</b>, or a <b>Custom date range</b>.</li>
+      <li><b>Weekly History:</b> Automatically organizes closed workdays into Monday–Sunday weeks with a dropdown selector to browse past weeks.</li>
+      <li><b>📂 Bulk CSV Import:</b> Select multiple daily <code>.csv</code> files at once; the app automatically parses the <code>YYYY-MM-DD</code> date from each filename and assigns it to the right week.</li>
+      <li><b>➕ Manual Entry & Weekly Export:</b> Add past records manually and export any weekly summary directly to Excel.</li>
+    </ul>
+  </div>
+
+  <div class="footer">🔒 <b>100% Private:</b> No backend or accounts required. All tracking data remains stored locally inside each user's browser.</div>
+</div>
+
+<script>
+  function setLang(lang) {
+    let es = (lang === 'es');
+    document.getElementById('doc-es').style.display = es ? 'block' : 'none';
+    document.getElementById('doc-en').style.display = es ? 'none' : 'block';
+    document.getElementById('btn-es').className = es ? 'btn-lang active' : 'btn-lang';
+    document.getElementById('btn-en').className = !es ? 'btn-lang active' : 'btn-lang';
+    document.getElementById('subtitulo').innerText = es ? 'Cronómetro de Bloques Alternos (Trabajo / Pausa)' : 'Alternating Work & Break Stopwatch';
+    document.getElementById('btn-volver').innerText = es ? '▶ Abrir Cronómetro' : '▶ Open Stopwatch';
+  }
+</script>
+</body>
+</html>
