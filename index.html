@@ -103,16 +103,34 @@
 
   <!-- COLUMNA DERECHA (Estadísticas de Hoy) -->
     <div class="columna-derecha">
-    <!-- PANEL COMPACTO DE HOY -->
+        <!-- PANEL COMPACTO DE HOY -->
     <h3 style="margin: 0 0 10px 0; font-size: 1.05em; color: #f0f0f0; border-bottom: 1px solid #333; padding-bottom: 6px;">⚡ Estadísticas de Hoy</h3>
     
-    <div style="background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 18px;">
-      <div style="font-size: 0.8em; color: #999;">Enfoque Hoy</div>
+    <div style="background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 0.8em; color: #999;">Enfoque Hoy</span>
+        <span id="hoy-total-invertido" style="font-size: 0.82em; color: #bbb; font-variant-numeric: tabular-nums;">Total: 00:00:00</span>
+      </div>
       <div id="hoy-ratio" style="font-size: 1.35em; font-weight: bold; color: #fff; margin: 2px 0;">0% Trabajo</div>
       <div style="width: 100%; height: 6px; background: #163822; border-radius: 3px; overflow: hidden; margin-top: 4px;">
         <div id="hoy-barra-ratio" style="width: 0%; height: 100%; background: #d4d4d4; transition: width 0.2s;"></div>
       </div>
     </div>
+
+    <!-- OBJETIVO DE ENFOQUE -->
+    <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+        <label for="input-objetivo-enfoque" style="font-size: 0.78em; color: #999;">Objetivo Enfoque (%)</label>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input type="number" id="input-objetivo-enfoque" min="1" max="99" value="80" oninput="guardarObjetivoEnfoque()" style="width: 48px; padding: 3px 5px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; font-size: 0.85em; text-align: center; font-weight: bold;">
+          <span style="font-size: 0.82em; color: #bbb;">%</span>
+        </div>
+      </div>
+      <div id="hoy-objetivo-resultado" style="font-size: 0.88em; font-weight: bold; color: #e0e0e0; margin-top: 4px; font-variant-numeric: tabular-nums;">
+        Falta trabajo: 00:00:00
+      </div>
+    </div>
+
 
     <!-- PANEL DE ESTADÍSTICAS GENERALES -->
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 6px; margin-bottom: 10px; gap: 6px;">
@@ -339,7 +357,16 @@
     return horas > 0 ? `${String(horas).padStart(2, '0')}:${sMin}:${sSeg}.${sCen}` : `${sMin}:${sSeg}.${sCen}`;
   }
 
-    function actualizarStatsHoy(tramoEnCursoMs = 0) {
+      function guardarObjetivoEnfoque() {
+    let val = parseInt(document.getElementById('input-objetivo-enfoque').value);
+    if (!isNaN(val) && val >= 1 && val <= 99) {
+      localStorage.setItem('objetivo_enfoque_crono', val);
+    }
+    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
+    actualizarStatsHoy(tramoActual);
+  }
+
+  function actualizarStatsHoy(tramoEnCursoMs = 0) {
     let esTrabajo = (numeroVuelta % 2 !== 0);
     let trabActual = esTrabajo ? totalA + tramoEnCursoMs : totalA;
     let descActual = !esTrabajo ? totalB + tramoEnCursoMs : totalB;
@@ -348,12 +375,42 @@
 
     document.getElementById('hoy-ratio').innerText = `${pctHoy}% Trabajo`;
     document.getElementById('hoy-barra-ratio').style.width = `${pctHoy}%`;
+    document.getElementById('hoy-total-invertido').innerText = `Total: ${formatear(totalHoy, true)}`;
+
+    // Cálculo respecto al objetivo de enfoque
+    let inputObj = document.getElementById('input-objetivo-enfoque');
+    let resObj = document.getElementById('hoy-objetivo-resultado');
+    let objetivo = parseFloat(inputObj.value);
+
+    if (isNaN(objetivo) || objetivo <= 0 || objetivo >= 100) {
+      resObj.innerText = "Introduce un % entre 1 y 99";
+      resObj.style.color = "#999";
+    } else if (totalHoy === 0) {
+      resObj.innerText = "Empieza para calcular";
+      resObj.style.color = "#999";
+    } else {
+      let ratioDecimal = objetivo / 100;
+      let pctExacto = (trabActual / totalHoy) * 100;
+
+      if (pctExacto < objetivo) {
+        // Tiempo de trabajo continuo necesario para alcanzar el objetivo
+        let msNecesarios = Math.ceil((ratioDecimal * totalHoy - trabActual) / (1 - ratioDecimal));
+        resObj.innerHTML = `⏳ Falta trabajo: <span style="color: #fbbf24;">${formatear(msNecesarios, true)}</span>`;
+        resObj.style.color = "#e0e0e0";
+      } else {
+        // Tiempo de pausa que se puede tomar sin bajar del objetivo
+        let msMargenPausa = Math.floor((trabActual / ratioDecimal) - totalHoy);
+        resObj.innerHTML = `✅ Margen pausa: <span style="color: #4ade80;">+${formatear(msMargenPausa, true)}</span>`;
+        resObj.style.color = "#e0e0e0";
+      }
+    }
 
     if (pipWindow && !pipWindow.closed) {
       let pipSub = pipWindow.document.getElementById('pip-sub');
       if (pipSub) pipSub.innerText = `Total: ${formatear(totalHoy, true)}  |  ${pctHoy}%`;
     }
   }
+
 
 
 
@@ -1037,7 +1094,11 @@
 
 
 
-  window.addEventListener('DOMContentLoaded', () => { restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();});
+  window.addEventListener('DOMContentLoaded', () => { 
+        let objGuardado = localStorage.getItem('objetivo_enfoque_crono');
+        if (objGuardado) document.getElementById('input-objetivo-enfoque').value = objGuardado;
+        restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();
+  });
 
   function abrirGuia() {
     document.getElementById('modal-guia').style.display = 'flex';
