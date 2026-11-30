@@ -819,86 +819,68 @@
     renderizarStatsGenerales();
   }
 
-  function exportarCopiaCompleta() {
+    function exportarCopiaCompleta() {
     if (intervalo) iniciarPausar();
     guardarEstado();
 
+    let todasLasClaves = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      let clave = localStorage.key(i);
+      todasLasClaves[clave] = localStorage.getItem(clave);
+    }
+
     let backup = {
-      version: 1,
+      app: "FocusTimer",
       fechaExportacion: new Date().toISOString(),
-      sesionHoy: JSON.parse(localStorage.getItem('cronometro_trabajo_descanso') || 'null'),
-      historialSemanal: JSON.parse(localStorage.getItem('historial_v2_crono') || '[]'),
-      filtroGeneral: localStorage.getItem('filtro_general_crono') || 'todo',
-      fechasCustom: JSON.parse(localStorage.getItem('filtro_general_custom_dates') || 'null')
+      datosBrutos: todasLasClaves
     };
 
     let blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     let link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `FocusTimer_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
   }
 
   function importarCopiaCompleta(event) {
-    let archivo = event.target.files.item(0);
+    let archivo = event.target.files[0];
     if (!archivo) return;
-
-    if (!confirm("¿Quieres restaurar esta copia de seguridad? Se reemplazarán los datos actuales de este navegador por los del archivo.")) {
-      event.target.value = "";
-      return;
-    }
 
     let lector = new FileReader();
     lector.onload = function(e) {
       try {
         let backup = JSON.parse(e.target.result);
 
-        if (!backup || !Array.isArray(backup.historialSemanal)) {
-          alert("El archivo seleccionado no es una copia de seguridad válida de FocusTimer.");
-          event.target.value = "";
+        // Soporta tanto el formato nuevo (datosBrutos) como el anterior
+        if (backup && backup.datosBrutos) {
+          let claves = Object.keys(backup.datosBrutos);
+          if (claves.length === 0) {
+            alert("La copia de seguridad está vacía (no había datos guardados al exportar).");
+            return;
+          }
+          claves.forEach(k => localStorage.setItem(k, backup.datosBrutos[k]));
+        } else if (backup && Array.isArray(backup.historialSemanal)) {
+          if (backup.sesionHoy) localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(backup.sesionHoy));
+          localStorage.setItem('historial_v2_crono', JSON.stringify(backup.historialSemanal));
+          if (backup.filtroGeneral) localStorage.setItem('filtro_general_crono', backup.filtroGeneral);
+          if (backup.fechasCustom) localStorage.setItem('filtro_general_custom_dates', JSON.stringify(backup.fechasCustom));
+        } else {
+          alert("El archivo no tiene un formato de copia válido.");
           return;
         }
 
-        clearInterval(intervalo);
-        intervalo = null;
-        inicio = 0;
-
-        if (backup.sesionHoy) {
-          localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(backup.sesionHoy));
-        } else {
-          localStorage.removeItem('cronometro_trabajo_descanso');
-        }
-
-        localStorage.setItem('historial_v2_crono', JSON.stringify(backup.historialSemanal));
-
-        if (backup.filtroGeneral) {
-          localStorage.setItem('filtro_general_crono', backup.filtroGeneral);
-        }
-        if (backup.fechasCustom) {
-          localStorage.setItem('filtro_general_custom_dates', JSON.stringify(backup.fechasCustom));
-        }
-
-        // Recargar toda la interfaz con los datos restaurados
-        totalA = 0; totalB = 0; acumuladoTramo = 0; numeroVuelta = 1; registros = [];
-        document.getElementById('display-actual').innerText = '00:00.00';
-        document.getElementById('total-A').innerText = '00:00.00';
-        document.getElementById('total-B').innerText = '00:00.00';
-        document.getElementById('historial').innerHTML = '';
-
-        restaurarEstado();
-        actualizarSelectorSemanas();
-        if (typeof inicializarPanelGeneral === 'function') inicializarPanelGeneral();
-        sincronizarEstadoVisual();
-
-        alert("¡Copia de seguridad restaurada con éxito!");
+        alert("✅ ¡Copia restaurada! La página se recargará ahora para aplicar todos los datos.");
+        location.reload();
       } catch (err) {
-        alert("Error al leer el archivo de copia de seguridad.");
-        console.error(err);
+        alert("Error al leer el archivo: " + err.message);
       }
       event.target.value = "";
     };
     lector.readAsText(archivo, 'UTF-8');
   }
+
 
 
   window.addEventListener('DOMContentLoaded', () => { restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();});
