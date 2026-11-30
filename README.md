@@ -1,8 +1,8 @@
 # ⏱️ FocusTimer — Cronómetro de Bloques Alternos (Trabajo / Pausa)
 
-*Read this in [English](#english-version).*
+*Read this in English below.*
 
-👉 **[Usar la aplicación online aquí (Live Demo)](https://github.io)**
+👉 **Usar la aplicación online aquí (Live Demo):** https://marinaga.github.io/Stopwatch/
 
 Una aplicación web ligera, gratuita y sin dependencias diseñada para medir jornadas de trabajo mediante bloques alternos de **Trabajo** y **Pausa**, con métricas en tiempo real, modo ventana flotante y seguimiento histórico semanal y global.
 
@@ -36,16 +36,15 @@ Una aplicación web ligera, gratuita y sin dependencias diseñada para medir jor
 ## 🚀 Uso e Instalación
 
 No requiere servidores ni bases de datos:
-1. Entra directamente en el **[enlace de GitHub Pages](https://github.io)** o ejecuta el archivo `index.html` en cualquier navegador moderno.
+1. Entra directamente en el enlace de GitHub Pages: https://marinaga.github.io/Stopwatch/ o ejecuta el archivo `index.html` en cualquier navegador moderno.
 2. Todos los datos se almacenan de forma privada en el navegador de cada usuario.
 
 ---
 ---
 
-<a name="english-version"></a>
 # ⏱️ FocusTimer — Alternating Work & Break Stopwatch
 
-👉 **[Launch Live App here (GitHub Pages)](https://github.io)**
+👉 **Launch Live App here (GitHub Pages):** https://marinaga.github.io/Stopwatch/
 
 A lightweight, zero-dependency web application built to track work sessions using alternating **Work** and **Break** intervals, featuring live productivity metrics, a floating Picture-in-Picture mini window, and weekly/global historical analytics.
 
@@ -79,5 +78,5 @@ A lightweight, zero-dependency web application built to track work sessions usin
 ## 🚀 Getting Started
 
 No backend or installation required:
-1. Open the **[live GitHub Pages link](https://github.io)** or open `index.html` locally in any modern web browser.
+1. Open the live GitHub Pages link: https://marinaga.github.io/Stopwatch/ or open `index.html` locally in any modern web browser.
 2. All tracking data remains 100% private inside each user's local browser storage.
