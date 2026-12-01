@@ -69,12 +69,6 @@
   <button onclick="abrirGuia()" id="btn-guia-top" style="background: #222; color: #bbb; border: 1px solid #444; padding: 6px 12px; font-size: 0.85em; border-radius: 20px;">❓ Guía</button>
 </div>
 
-
-  <div style="text-align: right; margin-bottom: 5px;">
-  <button onclick="abrirGuia()" style="background: #222; color: #bbb; border: 1px solid #444; padding: 6px 12px; font-size: 0.85em; border-radius: 20px;">❓ Guía / Help</button>
-</div>
-
-
 <div class="layout-principal">
 
   <!-- COLUMNA IZQUIERDA (Cronómetro, Totales, Historial y Botones) -->
@@ -1346,7 +1340,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     document.getElementById('semana-total-descanso').innerText = formatear(sumB, true);
     document.getElementById('semana-total-pausas').innerText = totalPausas;
     document.getElementById('semana-total-ratio').innerText = totalGeneral > 0 ? `${ratioGlobal}%` : '-';
-    document.getElementById('stat-ratio').innerText = `${ratioGlobal}% Trabajo`;
+    document.getElementById('stat-ratio').innerText = `${ratioGlobal}% ${getLang().trabajo}`;
     document.getElementById('barra-ratio').style.width = `${ratioGlobal}%`;
     document.getElementById('stat-media').innerText = formatear(mediaDiaria, true);
     document.getElementById('stat-dias-activos').innerText = `${diasSemana.length} ${diasSemana.length === 1 ? 'día activo' : 'días activos'}`;
@@ -1448,7 +1442,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let mediaDia = filtrados.length > 0 ? Math.round(sumA / filtrados.length) : 0;
     let mediaPausas = filtrados.length > 0 ? (totalPausas / filtrados.length).toFixed(1).replace(/\.0$/, '') : '0';
 
-    document.getElementById('gen-ratio').innerText = `${pctGen}% Trabajo`;
+    document.getElementById('gen-ratio').innerText = `${pctGen}% ${getLang().trabajo}`;
     document.getElementById('gen-barra-ratio').style.width = `${pctGen}%`;
     document.getElementById('gen-totales').innerHTML = `${formatear(sumA, true)} <span style="color: #4ade80; font-size: 0.9em;">/ ${formatear(sumB, true)}</span>`;
     document.getElementById('gen-media').innerText = formatear(mediaDia, true);
@@ -1532,21 +1526,27 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     lector.readAsText(archivo, 'UTF-8');
   }
 
-    function cambiarIdiomaApp() {
+      function cambiarIdiomaApp() {
     let langCode = document.getElementById('selector-idioma').value;
     localStorage.setItem('idioma_crono', langCode);
     let t = getLang();
 
-    // 1. Cabecera y botones principales
-    document.getElementById('btn-guia-top').innerText = t.guiaBtn;
-    document.getElementById('btn-vuelta').innerText = t.cambiar;
-    document.getElementById('btn-reiniciar').innerText = t.reiniciar;
-    document.getElementById('btn-pip').innerText = t.mini;
-    document.querySelector('.ayuda-teclado').innerHTML = t.ayudaTeclado;
+    const setTexto = (sel, txt) => {
+      let el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+      if (el) el.innerText = txt;
+    };
 
-    // 2. Cajas totales y botones archivo día
-    document.querySelector('.caja-A h3').innerText = t.trabajo;
-    document.querySelector('.caja-B h3').innerText = t.pausa;
+    // 1. Cabecera y botones principales
+    setTexto('#btn-guia-top', t.guiaBtn);
+    setTexto('#btn-vuelta', t.cambiar);
+    setTexto('#btn-reiniciar', t.reiniciar);
+    setTexto('#btn-pip', t.mini);
+    let ayuda = document.querySelector('.ayuda-teclado');
+    if (ayuda) ayuda.innerHTML = t.ayudaTeclado;
+
+    // 2. Cajas totales y botones de archivo del día
+    setTexto('.caja-A h3', t.trabajo);
+    setTexto('.caja-B h3', t.pausa);
     let btnsDia = document.querySelectorAll('.acciones-archivo button');
     if (btnsDia.length >= 3) {
       btnsDia.at(0).innerText = t.cerrarDia;
@@ -1554,21 +1554,16 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       btnsDia.at(2).innerText = t.importarCsv;
     }
 
-    // 3. Columna derecha: Hoy y Objetivo
+    // 3. Columna derecha: Títulos y etiquetas
     let titulosDer = document.querySelectorAll('.columna-derecha h3');
     if (titulosDer.length >= 2) {
       titulosDer.at(0).innerText = t.statsHoy;
       titulosDer.at(1).innerText = t.general;
     }
-    let lblEnfoqueHoy = document.getElementById('lbl-enfoque-hoy');
-    if (lblEnfoqueHoy) lblEnfoqueHoy.innerText = t.enfoqueHoy;
-
-    let lblObj = document.querySelector('label[for="input-objetivo-enfoque"]');
-    if (lblObj) lblObj.innerText = t.objEnfoque;
-    let lblMinP = document.querySelector('label[for="input-min-pausa"]');
-    if (lblMinP) lblMinP.innerText = t.ignorarPausas;
-    let lblMaxI = document.querySelector('label[for="input-max-ignoradas"]');
-    if (lblMaxI) lblMaxI.innerText = t.maxIgnoradas;
+    setTexto('#lbl-enfoque-hoy', t.enfoqueHoy);
+    setTexto('label[for="input-objetivo-enfoque"]', t.objEnfoque);
+    setTexto('label[for="input-min-pausa"]', t.ignorarPausas);
+    setTexto('label[for="input-max-ignoradas"]', t.maxIgnoradas);
 
     // 4. Columna derecha: Desplegable y Tarjetas de Estadísticas Generales
     let selGen = document.getElementById('filtro-general');
@@ -1582,23 +1577,22 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       selGen.options.at(6).text = t.ultimoAno;
       selGen.options.at(7).text = t.rangoFechas;
     }
-    if (document.getElementById('lbl-gen-enfoque')) document.getElementById('lbl-gen-enfoque').innerText = t.enfoqueGlobal;
-    if (document.getElementById('lbl-gen-totales')) document.getElementById('lbl-gen-totales').innerText = t.totalTrabPausa;
-    if (document.getElementById('lbl-gen-media')) document.getElementById('lbl-gen-media').innerText = t.mediaTrabDia;
-    if (document.getElementById('lbl-gen-extras')) document.getElementById('lbl-gen-extras').innerText = t.bloqueMaxPausas;
+    setTexto('#lbl-gen-enfoque', t.enfoqueGlobal);
+    setTexto('#lbl-gen-totales', t.totalTrabPausa);
+    setTexto('#lbl-gen-media', t.mediaTrabDia);
+    setTexto('#lbl-gen-extras', t.bloqueMaxPausas);
 
     // 5. Panel semanal, gráfico y tarjetas semanales
-    let titSem = document.querySelector('#panel-semanal h3');
-    if (titSem) titSem.innerText = t.estadisticas;
+    setTexto('#panel-semanal h3', t.estadisticas);
     let btnsSem = document.querySelectorAll('#panel-semanal .cabecera-stats button');
     if (btnsSem.length >= 3) {
       btnsSem.at(0).innerText = t.importarCsvs;
       btnsSem.at(1).innerText = t.manual;
       btnsSem.at(2).innerText = t.exportarCsv;
     }
-    document.getElementById('lbl-grafico-titulo').innerText = t.graficoTitulo;
-    document.getElementById('lbl-leyenda-trab').innerText = t.trabajo;
-    document.getElementById('lbl-leyenda-pausa').innerText = t.pausa;
+    setTexto('#lbl-grafico-titulo', t.graficoTitulo);
+    setTexto('#lbl-leyenda-trab', t.trabajo);
+    setTexto('#lbl-leyenda-pausa', t.pausa);
 
     let cardsSem = document.querySelectorAll('#panel-semanal .card-metrica > div:first-child');
     if (cardsSem.length >= 4) {
@@ -1616,14 +1610,11 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       ths.at(3).innerText = t.colPausas;
       ths.at(4).innerText = t.colEnfoque;
     }
-    let tdTotalSem = document.querySelector('#panel-semanal tfoot td');
-    if (tdTotalSem) tdTotalSem.innerText = t.totalSemana;
+    setTexto('#panel-semanal tfoot td', t.totalSemana);
 
     // 6. Botones inferiores de Copia de Seguridad (.json)
-    let btnExpBackup = document.querySelector('button[onclick="exportarCopiaCompleta()"]');
-    if (btnExpBackup) btnExpBackup.innerText = t.exportarCopia;
-    let btnImpBackup = document.querySelector('button[onclick*="input-backup"]');
-    if (btnImpBackup) btnImpBackup.innerText = t.restaurarCopia;
+    setTexto('button[onclick="exportarCopiaCompleta()"]', t.exportarCopia);
+    setTexto('button[onclick*="input-backup"]', t.restaurarCopia);
 
     // 7. Refrescar todos los cálculos y textos dinámicos
     sincronizarEstadoVisual();
