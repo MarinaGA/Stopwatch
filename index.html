@@ -290,19 +290,21 @@
       <div id="lbl-gen-extras" style="font-size: 0.78em; color: #999;">Bloque Máx. / Media Pausas</div>
         <div id="gen-extras" style="font-size: 1.05em; font-weight: bold; color: #e0e0e0; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00 <span style="color: #4ade80;">• 0/día</span></div>
         </div>
-    <!-- GRÁFICO EVOLUCIÓN GENERAL -->
+        <!-- GRÁFICO EVOLUCIÓN GENERAL -->
     <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 12px; margin-top: 8px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; font-size: 0.72em; color: #999;">
-        <span id="lbl-grafico-titulo" style="font-weight: bold; color: #ccc;">📈 Evolución</span>
-        <div style="display: flex; gap: 7px; flex-wrap: wrap;">
-          <span><span style="display: inline-block; width: 7px; height: 7px; background: #d4d4d4; border-radius: 50%; margin-right: 3px;"></span><span id="lbl-leyenda-trab">Trabajo</span></span>
-          <span><span style="display: inline-block; width: 7px; height: 7px; background: #4ade80; border-radius: 50%; margin-right: 3px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
-          <span><span style="display: inline-block; width: 7px; height: 7px; background: #fbbf24; border-radius: 50%; margin-right: 3px;"></span>%</span>
-          <span><span style="display: inline-block; width: 7px; height: 7px; background: rgba(56, 189, 248, 0.45); border-radius: 1px; margin-right: 3px;"></span><span id="lbl-leyenda-pausas-n">Pausas</span></span>
-        </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span id="lbl-grafico-titulo" style="font-size: 0.78em; font-weight: bold; color: #ccc;">📈 Evolución</span>
+        <button onclick="abrirGraficoPiP()" style="background: #222; color: #bbb; border: 1px solid #444; padding: 2px 7px; font-size: 0.72em; border-radius: 5px; cursor: pointer;" title="Ampliar gráfica en ventana flotante">🪟</button>
       </div>
-      <div id="grafico-general" style="height: 135px; width: 100%;"></div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.72em; color: #999;">
+        <span><span style="display: inline-block; width: 7px; height: 7px; background: #d4d4d4; border-radius: 50%; margin-right: 3px;"></span><span id="lbl-leyenda-trab">Trabajo</span></span>
+        <span><span style="display: inline-block; width: 7px; height: 7px; background: #4ade80; border-radius: 50%; margin-right: 3px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
+        <span><span style="display: inline-block; width: 7px; height: 7px; background: #fbbf24; border-radius: 50%; margin-right: 3px;"></span>%</span>
+        <span><span style="display: inline-block; width: 7px; height: 7px; background: #38bdf8; border-radius: 2px; margin-right: 3px;"></span><span id="lbl-leyenda-pausas-n">Pausas</span></span>
+      </div>
+      <div id="grafico-general" style="height: 145px; width: 100%;"></div>
     </div>
+
    </div> <!-- FIN COLUMNA DERECHA -->
 </div> <!-- FIN LAYOUT PRINCIPAL -->
 
@@ -1496,20 +1498,25 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     renderizarStatsGenerales();
   }
 
+    let ultimosDatosGrafico = [];
+  let pipGraficoWindow = null;
+
   function renderizarStatsGenerales() {
     let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
     let filtro = document.getElementById('filtro-general').value;
     let hoy = new Date();
+    let hoyISO = hoy.toISOString().slice(0, 10);
     let fechaLimiteISO = null;
     let fechaFinISO = null;
 
-     if (filtro === '1w') {
-      let d = new Date(hoy); d.setDate(d.getDate() - 7);
-      fechaLimiteISO = d.toISOString().slice(0, 10);
-    } else if (filtro === '2w') {
-      let d = new Date(hoy); d.setDate(d.getDate() - 14);
-      fechaLimiteISO = d.toISOString().slice(0, 10);
+    if (filtro === '1w' || filtro === '2w') {
+      let diasAtras = (filtro === '1w') ? 6 : 13; // 6 días atrás + hoy = 7 días naturales
+      let inicioMovil = new Date(hoy);
+      inicioMovil.setDate(hoy.getDate() - diasAtras);
+      fechaLimiteISO = inicioMovil.toISOString().slice(0, 10);
+      fechaFinISO = hoyISO;
     } else if (filtro === '1m') {
+
       let d = new Date(hoy); d.setMonth(d.getMonth() - 1);
       fechaLimiteISO = d.toISOString().slice(0, 10);
     } else if (filtro === '3m') {
@@ -1533,6 +1540,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       return true;
     });
 
+    // Las métricas numéricas siguen calculando medias sobre días activos reales
     let sumA = 0, sumB = 0, maxBloque = 0, totalPausas = 0;
     filtrados.forEach(d => {
       sumA += d.trabajoMs;
@@ -1552,8 +1560,194 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     document.getElementById('gen-media').innerText = formatear(mediaDia, true);
     document.getElementById('gen-dias').innerText = `${filtrados.length} ${filtrados.length === 1 ? getLang().diaActivo : getLang().diasActivos}`;
     document.getElementById('gen-extras').innerHTML = `${formatear(maxBloque, true)} <span style="color: #4ade80;">• ${mediaPausas} ${getLang().porDia}</span>`;
-    dibujarGraficoGeneral(filtrados);
+
+    // Para la gráfica: si es 1w o 2w, rellena todos los días calendario (Lun-Dom) aunque estén a 0
+    let datosParaGrafico = [...filtrados];
+    if ((filtro === '1w' || filtro === '2w') && fechaLimiteISO && fechaFinISO) {
+      let mapaDias = {};
+      filtrados.forEach(d => mapaDias[d.fechaISO] = d);
+      datosParaGrafico = [];
+      let cursor = new Date(fechaLimiteISO + 'T12:00:00');
+      let fin = new Date(fechaFinISO + 'T12:00:00');
+      while (cursor <= fin) {
+        let iso = cursor.toISOString().slice(0, 10);
+        datosParaGrafico.push(mapaDias[iso] || { fechaISO: iso, trabajoMs: 0, descansoMs: 0, numPausas: 0 });
+        cursor.setDate(cursor.getDate() + 1);
+      }
+    }
+
+    ultimosDatosGrafico = datosParaGrafico;
+    dibujarGraficoGeneral(datosParaGrafico);
+    if (pipGraficoWindow && !pipGraficoWindow.closed) {
+      actualizarContenidoPipGrafico();
+    }
   }
+
+  function generarSVGGrafico(diasFiltrados, esGrande = false) {
+    let datos = [...diasFiltrados].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
+    if (datos.length === 0) {
+      return `<div style="color: #666; font-size: 0.85em; text-align: center; padding-top: 45px;">—</div>`;
+    }
+
+    let t = getLang();
+    let maxValTiempo = Math.max(...datos.map(d => Math.max(d.trabajoMs, d.descansoMs)), 1);
+    let maxPausas = Math.max(...datos.map(d => d.numPausas || 0), 1);
+    let muchosDatos = esGrande ? (datos.length > 35) : (datos.length > 8);
+
+    // Dimensiones y márgenes amplios para que los ejes Y queden bien separados por fuera
+    let w = esGrande ? 760 : 300;
+    let h = esGrande ? 340 : 145;
+    let padLeft = esGrande ? 42 : 32;
+    let padRight = esGrande ? 34 : 24;
+    let margenInternoX = esGrande ? 22 : 16; // Separa el 1er y último punto de los ejes Y
+    let padTop = esGrande ? 26 : 18;
+    let padBot = esGrande ? 28 : 20;
+
+    let anchoEje = w - padLeft - padRight;
+    let anchoPuntos = anchoEje - margenInternoX * 2;
+    let altoUtil = h - padTop - padBot;
+
+    let puntosTrab = [], puntosPausa = [], puntosPct = [], barrasPausas = [];
+    let anchoBarra = Math.min(esGrande ? 28 : 16, Math.max(4, (anchoPuntos / Math.max(datos.length, 1)) * 0.55));
+
+    datos.forEach((dia, i) => {
+      let x = datos.length === 1
+        ? padLeft + anchoEje / 2
+        : padLeft + margenInternoX + (i / (datos.length - 1)) * anchoPuntos;
+
+      let totalDia = dia.trabajoMs + dia.descansoMs;
+      let pctEnfoque = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
+      let numPausas = dia.numPausas || 0;
+
+      let yTrab = padTop + altoUtil - (dia.trabajoMs / maxValTiempo) * altoUtil;
+      let yPausa = padTop + altoUtil - (dia.descansoMs / maxValTiempo) * altoUtil;
+      let yPct = padTop + altoUtil - (pctEnfoque / 100) * altoUtil;
+
+      let altoBarra = (numPausas / maxPausas) * altoUtil;
+      let yBarra = padTop + altoUtil - altoBarra;
+
+      let fechaCorta = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(t.locale, { day: '2-digit', month: '2-digit' });
+
+      puntosTrab.push({ x, y: yTrab, ms: dia.trabajoMs, fecha: fechaCorta });
+      puntosPausa.push({ x, y: yPausa, ms: dia.descansoMs, fecha: fechaCorta });
+      puntosPct.push({ x, y: yPct, pct: pctEnfoque, fecha: fechaCorta });
+      barrasPausas.push({ x: x - anchoBarra / 2, y: yBarra, w: anchoBarra, h: altoBarra, count: numPausas, fecha: fechaCorta });
+    });
+
+    let mitadPausas = Math.round(maxPausas / 2);
+    let fontEje = esGrande ? '11' : '8';
+    let fontPunto = esGrande ? '10' : '7.5';
+
+    let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%; overflow: visible;">
+      <!-- Líneas guía -->
+      <line x1="${padLeft}" y1="${padTop}" x2="${w - padRight}" y2="${padTop}" stroke="#262626" stroke-dasharray="3,3" />
+      <line x1="${padLeft}" y1="${padTop + altoUtil / 2}" x2="${w - padRight}" y2="${padTop + altoUtil / 2}" stroke="#262626" stroke-dasharray="3,3" />
+      <line x1="${padLeft}" y1="${padTop + altoUtil}" x2="${w - padRight}" y2="${padTop + altoUtil}" stroke="#333" />
+
+      <!-- EJE Y IZQUIERDO EXTERIOR: % Enfoque (Amarillo) -->
+      <text x="${padLeft - 6}" y="${padTop + 3}" fill="#fbbf24" font-size="${fontEje}" text-anchor="end">100%</text>
+      <text x="${padLeft - 6}" y="${padTop + altoUtil / 2 + 3}" fill="#fbbf24" font-size="${fontEje}" text-anchor="end">50%</text>
+      <text x="${padLeft - 6}" y="${padTop + altoUtil}" fill="#fbbf24" font-size="${fontEje}" text-anchor="end">0%</text>
+
+      <!-- EJE Y DERECHO EXTERIOR: Nº Pausas (Mismo azul #38bdf8) -->
+      <text x="${w - padRight + 6}" y="${padTop + 3}" fill="#38bdf8" font-size="${fontEje}" text-anchor="start">${maxPausas}</text>
+      ${maxPausas > 1 ? `<text x="${w - padRight + 6}" y="${padTop + altoUtil / 2 + 3}" fill="#38bdf8" font-size="${fontEje}" text-anchor="start">${mitadPausas}</text>` : ''}
+      <text x="${w - padRight + 6}" y="${padTop + altoUtil}" fill="#38bdf8" font-size="${fontEje}" text-anchor="start">0</text>`;
+
+    // 1. Barras de fondo (Nº Pausas)
+    barrasPausas.forEach(b => {
+      if (b.h > 0) {
+        svgHTML += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="rgba(56, 189, 248, 0.35)">
+          <title>${b.fecha} — ${t.colPausas}: ${b.count}</title>
+        </rect>`;
+      }
+    });
+
+    // 2. Líneas
+    if (datos.length > 1) {
+      let polyTrab = puntosTrab.map(p => `${p.x},${p.y}`).join(' ');
+      let polyPausa = puntosPausa.map(p => `${p.x},${p.y}`).join(' ');
+      let polyPct = puntosPct.map(p => `${p.x},${p.y}`).join(' ');
+      let grosor = esGrande ? '2.4' : (muchosDatos ? '1.6' : '2');
+
+      svgHTML += `
+        <polyline fill="none" stroke="#fbbf24" stroke-width="${grosor}" stroke-dasharray="4,3" stroke-linecap="round" stroke-linejoin="round" points="${polyPct}" />
+        <polyline fill="none" stroke="#d4d4d4" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round" points="${polyTrab}" />
+        <polyline fill="none" stroke="#4ade80" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round" points="${polyPausa}" />`;
+    }
+
+    // 3. Puntos y etiquetas
+    let radioPunto = esGrande ? 4 : (muchosDatos ? 2.2 : 3);
+
+    puntosTrab.forEach((pt, idx) => {
+      let pp = puntosPausa[idx];
+      let pe = puntosPct[idx];
+      let mostrarFecha = !muchosDatos || idx === 0 || idx === datos.length - 1 || idx === Math.floor(datos.length / 2);
+
+      if (mostrarFecha) {
+                svgHTML += `<text x="${pt.x}" y="${h - 4}" fill="#888" font-size="${esGrande ? '11' : '8'}" text-anchor="middle">${pt.fecha}</text>`;
+      }
+
+      svgHTML += `
+        <circle cx="${pe.x}" cy="${pe.y}" r="${radioPunto}" fill="#141414" stroke="#fbbf24" stroke-width="1.6">
+          <title>${pe.fecha} — ${t.colEnfoque}: ${pe.pct}%</title>
+        </circle>
+        <circle cx="${pt.x}" cy="${pt.y}" r="${radioPunto}" fill="#141414" stroke="#d4d4d4" stroke-width="1.6">
+          <title>${pt.fecha} — ${t.trabajo}: ${formatear(pt.ms, true)}</title>
+        </circle>
+        <circle cx="${pp.x}" cy="${pp.y}" r="${radioPunto}" fill="#141414" stroke="#4ade80" stroke-width="1.6">
+          <title>${pp.fecha} — ${t.pausa}: ${formatear(pp.ms, true)}</title>
+        </circle>`;
+
+      if (!muchosDatos) {
+        svgHTML += `
+          <text x="${pt.x}" y="${pt.y - 6}" fill="#e0e0e0" font-size="${fontPunto}" font-weight="bold" text-anchor="middle">${formatear(pt.ms, true).slice(0, 5)}</text>
+          <text x="${pp.x}" y="${pp.y + 11}" fill="#4ade80" font-size="${fontPunto}" text-anchor="middle">${formatear(pp.ms, true).slice(0, 5)}</text>`;
+      }
+    });
+
+    svgHTML += `</svg>`;
+    return svgHTML;
+  }
+
+  function dibujarGraficoGeneral(diasFiltrados) {
+    let contenedor = document.getElementById('grafico-general');
+    if (contenedor) contenedor.innerHTML = generarSVGGrafico(diasFiltrados, false);
+  }
+
+  async function abrirGraficoPiP() {
+    if (!('documentPictureInPicture' in window)) {
+      alert("Tu navegador no soporta ventanas flotantes PiP (usa Chrome o Edge).");
+      return;
+    }
+    try {
+      pipGraficoWindow = await documentPictureInPicture.requestWindow({ width: 820, height: 420 });
+      pipGraficoWindow.document.body.style.cssText = "margin:0; padding:18px; background:#141414; color:#f0f0f0; font-family:'Segoe UI',sans-serif; box-sizing:border-box;";
+      actualizarContenidoPipGrafico();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function actualizarContenidoPipGrafico() {
+    if (!pipGraficoWindow || pipGraficoWindow.closed) return;
+    let t = getLang();
+    let svgGrande = generarSVGGrafico(ultimosDatosGrafico, true);
+    pipGraficoWindow.document.body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #2e2e2e; padding-bottom:8px;">
+        <span style="font-weight:bold; font-size:1.05em;">${t.graficoTitulo}</span>
+        <div style="display:flex; gap:14px; font-size:0.85em; color:#bbb;">
+          <span><span style="display:inline-block; width:9px; height:9px; background:#d4d4d4; border-radius:50%; margin-right:4px;"></span>${t.trabajo}</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#4ade80; border-radius:50%; margin-right:4px;"></span>${t.pausa}</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#fbbf24; border-radius:50%; margin-right:4px;"></span>${t.colEnfoque} (%)</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#38bdf8; border-radius:2px; margin-right:4px;"></span>${t.colPausas}</span>
+        </div>
+      </div>
+      <div style="height:330px; width:100%;">${svgGrande}</div>
+    `;
+  }
+
+
 
   function inicializarPanelGeneral() {
     let filtroGuardado = localStorage.getItem('filtro_general_crono') || 'todo';
