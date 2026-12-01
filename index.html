@@ -910,21 +910,20 @@
 
   function actualizar() {
     let tramoActual = (Date.now() - inicio) + acumuladoTramo;
-    let textoTramo = formatear(tramoActual);
-    let textoCorto = formatear(tramoActual, true);
     let esTrabajo = (numeroVuelta % 2 !== 0);
 
-    document.getElementById('display-actual').innerText = textoTramo;
+    let { trabSum, pausaSum, rachaDisplayMs } = calcularTotalesFiltradosHoy(tramoActual);
+    let textoDisplay = formatear(rachaDisplayMs);
+    let textoCorto = formatear(rachaDisplayMs, true);
 
-    // Calcula los totales aplicando el filtro de minutos mínimos en pausa
-    let { trabSum, pausaSum } = calcularTotalesFiltradosHoy(tramoActual);
+    document.getElementById('display-actual').innerText = textoDisplay;
     document.getElementById('total-A').innerText = formatear(trabSum);
     document.getElementById('total-B').innerText = formatear(pausaSum);
 
     if (esTrabajo) {
-      document.title = `⚫ ${textoCorto} - Trabajo`;
+      document.title = `⚫ ${textoCorto} - ${getLang().trabajo}`;
     } else {
-      document.title = `🟢 ${textoCorto} - Pausa`;
+      document.title = `🟢 ${textoCorto} - ${getLang().pausa}`;
     }
 
     if (pipWindow && !pipWindow.closed) {
@@ -934,6 +933,7 @@
 
     actualizarStatsHoy(tramoActual);
   }
+
 
 
   function sincronizarEstadoVisual() {
