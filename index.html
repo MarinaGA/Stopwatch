@@ -130,15 +130,22 @@
         Falta trabajo: 00:00:00
       </div>
 
-      <!-- CAMPO IGNORAR PAUSAS CORTAS -->
+            <!-- CAMPO IGNORAR PAUSAS CORTAS Y LÍMITE MÁXIMO -->
       <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
-        <label for="input-min-pausa" style="font-size: 0.78em; color: #999;" title="Las pausas iguales o menores a estos minutos no sumarán en totales ni métricas">Ignorar pausas ≤</label>
+        <label for="input-min-pausa" style="font-size: 0.78em; color: #999;" title="Las pausas iguales o menores a estos minutos no sumarán">Ignorar pausas ≤</label>
         <div style="display: flex; align-items: center; gap: 4px;">
-          <input type="number" id="input-min-pausa" min="0" max="60" step="0.5" value="0" oninput="guardarMinPausa()" style="width: 48px; padding: 3px 5px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; font-size: 0.85em; text-align: center; font-weight: bold;">
+          <input type="number" id="input-min-pausa" min="0" max="60" step="0.5" value="0" oninput="guardarConfigPausas()" style="width: 48px; padding: 3px 5px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; font-size: 0.85em; text-align: center; font-weight: bold;">
           <span style="font-size: 0.82em; color: #bbb;">min</span>
         </div>
       </div>
-    </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+        <label for="input-max-ignoradas" style="font-size: 0.78em; color: #999;" title="Número máximo de pausas cortas que se perdonan al día">Máx. ignoradas</label>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input type="number" id="input-max-ignoradas" min="0" max="99" value="10" oninput="guardarConfigPausas()" style="width: 48px; padding: 3px 5px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; font-size: 0.85em; text-align: center; font-weight: bold;">
+          <span style="font-size: 0.82em; color: #bbb;">uds</span>
+        </div>
+      </div>
 
 
 
@@ -420,22 +427,26 @@
   }
 
 
-  function guardarMinPausa() {
-    let val = parseFloat(document.getElementById('input-min-pausa').value);
-    if (!isNaN(val) && val >= 0) {
-      localStorage.setItem('min_pausa_crono', val);
-    }
+  function guardarConfigPausas() {
+    let minVal = parseFloat(document.getElementById('input-min-pausa').value);
+    let maxVal = parseInt(document.getElementById('input-max-ignoradas').value);
+    if (!isNaN(minVal) && minVal >= 0) localStorage.setItem('min_pausa_crono', minVal);
+    if (!isNaN(maxVal) && maxVal >= 0) localStorage.setItem('max_ignoradas_crono', maxVal);
     redibujarHistorialYTotalesHoy();
   }
 
   function calcularTotalesFiltradosHoy(tramoEnCursoMs = 0) {
     let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
-    let umbralMs = minMinutos * 60000;
+    let maxIgnoradas = parseInt(document.getElementById('input-max-ignoradas')?.value);
+    if (isNaN(maxIgnoradas)) maxIgnoradas = 10;
 
+    let umbralMs = minMinutos * 60000;
     let trabSum = 0;
     let pausaSum = 0;
     let pausasValidas = 0;
     let maxBloqueTrab = 0;
+    let contadorIgnoradas = 0;
+    let numerosIgnorados = new Set();
 
     registros.forEach(r => {
       let ms = Math.round(parseFloat(r.segundos) * 1000);
@@ -443,8 +454,11 @@
         trabSum += ms;
         if (ms > maxBloqueTrab) maxBloqueTrab = ms;
       } else {
-        // Solo suma la pausa si supera el umbral configurado (o si el umbral es 0)
-        if (umbralMs === 0 || ms > umbralMs) {
+        let esCorta = (umbralMs > 0 && ms <= umbralMs);
+        if (esCorta && contadorIgnoradas < maxIgnoradas) {
+          contadorIgnoradas++;
+          numerosIgnorados.add(r.numero);
+        } else {
           pausaSum += ms;
           pausasValidas++;
         }
@@ -457,25 +471,37 @@
         trabSum += tramoEnCursoMs;
         if (tramoEnCursoMs > maxBloqueTrab) maxBloqueTrab = tramoEnCursoMs;
       } else {
-        if (umbralMs === 0 || tramoEnCursoMs > umbralMs) {
+        let esCorta = (umbralMs > 0 && tramoEnCursoMs <= umbralMs);
+        if (esCorta && contadorIgnoradas < maxIgnoradas) {
+          contadorIgnoradas++;
+        } else {
           pausaSum += tramoEnCursoMs;
           pausasValidas++;
         }
       }
     }
 
-    return { trabSum, pausaSum, pausasValidas, maxBloqueTrab, umbralMs };
+    return { trabSum, pausaSum, pausasValidas, maxBloqueTrab, numerosIgnorados };
   }
 
-  function redibujarHistorialYTotalesHoy() {
-    document.getElementById('historial').innerHTML = '';
-    registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+  function agregarFilaHistorial(num, categoria, tiempoTexto) {
+    let esTrabajo = (categoria === 'Trabajo');
     let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
-    let { trabSum, pausaSum } = calcularTotalesFiltradosHoy(tramoActual);
-    document.getElementById('total-A').innerText = formatear(trabSum);
-    document.getElementById('total-B').innerText = formatear(pausaSum);
-    actualizarStatsHoy(tramoActual);
+    let { numerosIgnorados } = calcularTotalesFiltradosHoy(tramoActual);
+    let ignorada = (!esTrabajo && numerosIgnorados.has(num));
+
+    let li = document.createElement('li');
+    li.style.opacity = ignorada ? '0.5' : '1';
+    li.innerHTML = `
+      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria} ${ignorada ? '<small style="color:#888;">(ignorada)</small>' : ''}</span>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span>${tiempoTexto}</span>
+        <button onclick="eliminarRegistro(${num})" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em; border: none; cursor: pointer;" title="Eliminar este tramo">✕</button>
+      </div>
+    `;
+    document.getElementById('historial').prepend(li);
   }
+
 
 
   function actualizar() {
@@ -1187,6 +1213,8 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
         let objGuardado = localStorage.getItem('objetivo_enfoque_crono');
         if (objGuardado) document.getElementById('input-objetivo-enfoque').value = objGuardado;
         let minPausaGuardado = localStorage.getItem('min_pausa_crono');
+        let maxIgnoradasGuardado = localStorage.getItem('max_ignoradas_crono');
+        if (maxIgnoradasGuardado !== null) document.getElementById('input-max-ignoradas').value = maxIgnoradasGuardado;
         if (minPausaGuardado !== null) document.getElementById('input-min-pausa').value = minPausaGuardado;
         restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();
   });
