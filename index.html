@@ -93,10 +93,10 @@
 
     <ul id="historial"></ul>
 
-    <div class="acciones-archivo">
+        <div class="acciones-archivo">
       <button onclick="guardarDiaEnSemana()" style="background-color: #6f42c1;" class="btn-archivo">💾 Cerrar Día</button>
-      <button onclick="descargarExcel()" style="background-color: #1d6f42;" class="btn-archivo">📥 Excel Hoy</button>
-      <button onclick="document.getElementById('input-excel').click()" style="background-color: #3a3a3a; border: 1px solid #555;" class="btn-archivo">📤 Cargar CSV</button>
+      <button onclick="descargarExcel()" style="background-color: #1d6f42;" class="btn-archivo">📥 Exportar CSV</button>
+      <button onclick="document.getElementById('input-excel').click()" style="background-color: #3a3a3a; border: 1px solid #555;" class="btn-archivo">📤 Importar CSV</button>
       <input type="file" id="input-excel" accept=".csv" style="display: none;" onchange="cargarExcel(event)">
     </div>
   </div> <!-- FIN COLUMNA IZQUIERDA -->
@@ -213,10 +213,10 @@
       <select id="selector-semana" onchange="renderizarTablaSemana()" style="background: #2c2c2c; color: white; border: 1px solid #555; padding: 5px 10px; border-radius: 6px; font-size: 0.9em; cursor: pointer;"></select>
     </div>
     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-      <button onclick="document.getElementById('input-lote-csv').click()" class="btn-mini" style="background: #2b579a;" title="Sube uno o varios CSV con fecha en el nombre">📂 Importar CSVs</button>
+      <button onclick="document.getElementById('input-lote-csv').click()" class="btn-mini" style="background: #2b579a;" title="Sube uno o varios CSV con fecha en el nombre">📤 Importar CSVs</button>
       <input type="file" id="input-lote-csv" accept=".csv" multiple style="display: none;" onchange="importarCSVsASemana(event)">
       <button onclick="toggleFormManual()" class="btn-mini" style="background: #3a3a3a; border: 1px solid #555;">➕ Manual</button>
-      <button onclick="descargarSemanaExcel()" class="btn-mini" style="background: #1d6f42;">📥 Excel</button>
+      <button onclick="descargarSemanaExcel()" class="btn-mini" style="background: #1d6f42;">📥 Exportar CSV</button>
     </div>
   </div>
 
@@ -813,6 +813,22 @@
   }
 
 
+    function parsearTiempoASegundos(textoTiempo) {
+    if (!textoTiempo) return NaN;
+    let partes = textoTiempo.trim().split(':');
+    if (partes.length === 2) {
+      let min = parseFloat(partes[0]) || 0;
+      let seg = parseFloat(partes[1].replace(',', '.')) || 0;
+      return (min * 60) + seg;
+    } else if (partes.length === 3) {
+      let horas = parseFloat(partes[0]) || 0;
+      let min = parseFloat(partes[1]) || 0;
+      let seg = parseFloat(partes[2].replace(',', '.')) || 0;
+      return (horas * 3600) + (min * 60) + seg;
+    }
+    return NaN;
+  }
+
   function cargarExcel(event) {
     let archivo = event.target.files.item(0);
     if (!archivo) return;
@@ -821,18 +837,34 @@
     let lector = new FileReader();
     lector.onload = function(e) {
       let lineas = e.target.result.replace(/^\uFEFF/, '').split(/\r?\n/);
-            let nuevos = [], nA = 0, nB = 0;
+      let nuevos = [], nA = 0, nB = 0;
 
       for (let i = 1; i < lineas.length; i++) {
         let linea = lineas.at(i).trim();
         if (!linea || linea.startsWith("RESUMEN TOTAL")) break;
         let cols = linea.split(linea.includes(';') ? ';' : ',');
-        if (cols.length >= 4) {
-          let num = parseInt(cols.at(0).trim()), tipo = cols.at(1).trim(), tFmt = cols.at(2).trim(), seg = parseFloat(cols.at(3).trim().replace(',', '.'));
-          if (!isNaN(num) && (tipo === 'Trabajo' || (tipo === 'Pausa' || tipo === 'Descanso')) && !isNaN(seg)) {
+        if (cols.length >= 3) {
+          let num = parseInt(cols.at(0).trim());
+          let tipo = cols.at(1).trim();
+          let tFmt = cols.at(2).trim();
+          
+          // Prioriza leer el tiempo formateado (MM:SS) y, si falla, usa la columna de segundos
+          let seg = parsearTiempoASegundos(tFmt);
+          if (isNaN(seg) && cols.length >= 4) {
+            seg = parseFloat(cols.at(3).trim().replace(',', '.'));
+          }
+
+          if (!isNaN(num) && (tipo === 'Trabajo' || tipo === 'Pausa' || tipo === 'Descanso') && !isNaN(seg)) {
+            let tipoNormalizado = (tipo === 'Descanso') ? 'Pausa' : tipo;
             let ms = Math.round(seg * 1000);
-            if (tipo === 'Trabajo') nA += ms; else nB += ms;
-            nuevos.push({ numero: num, tipo, duracionFormateada: tFmt, segundos: seg.toFixed(2) });
+            if (tipoNormalizado === 'Trabajo') nA += ms; else nB += ms;
+            
+            nuevos.push({ 
+              numero: num, 
+              tipo: tipoNormalizado, 
+              duracionFormateada: formatear(ms), 
+              segundos: (ms / 1000).toFixed(2) 
+            });
           }
         }
       }
@@ -841,16 +873,14 @@
       clearInterval(intervalo); intervalo = null; inicio = 0; acumuladoTramo = 0;
       totalA = nA; totalB = nB; registros = nuevos; numeroVuelta = registros.at(-1).numero + 1;
       document.getElementById('display-actual').innerText = '00:00.00';
-      document.getElementById('total-A').innerText = formatear(totalA);
-      document.getElementById('total-B').innerText = formatear(totalB);
-      document.getElementById('historial').innerHTML = '';
-      registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+      redibujarHistorialYTotalesHoy();
       sincronizarEstadoVisual();
       guardarEstado();
       event.target.value = "";
     };
     lector.readAsText(archivo, 'UTF-8');
   }
+
 
   function obtenerLunesDeSemana(fechaISO) {
     let f = new Date(fechaISO + 'T12:00:00');
@@ -921,12 +951,25 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
           let linea = lineas.at(i).trim();
           if (!linea || linea.startsWith("RESUMEN TOTAL")) break;
           let cols = linea.split(linea.includes(';') ? ';' : ',');
-          if (cols.length >= 4) {
-            let tipo = cols.at(1).trim(), seg = parseFloat(cols.at(3).trim().replace(',', '.'));
+          if (cols.length >= 3) {
+            let tipo = cols.at(1).trim();
+            let tFmt = cols.at(2).trim();
+
+            // Prioriza leer el tiempo formateado y, si falla, usa los segundos
+            let seg = parsearTiempoASegundos(tFmt);
+            if (isNaN(seg) && cols.length >= 4) {
+              seg = parseFloat(cols.at(3).trim().replace(',', '.'));
+            }
+
             if (!isNaN(seg)) {
               let ms = Math.round(seg * 1000);
-              if (tipo === 'Trabajo') { trabMs += ms; if (ms > maxBloque) maxBloque = ms; }
-              else if ((tipo === 'Pausa' || tipo === 'Descanso')) { descMs += ms; pausas++; }
+              if (tipo === 'Trabajo') {
+                trabMs += ms;
+                if (ms > maxBloque) maxBloque = ms;
+              } else if (tipo === 'Pausa' || tipo === 'Descanso') {
+                descMs += ms;
+                pausas++;
+              }
             }
           }
         }
@@ -937,6 +980,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       lector.readAsText(archivo, 'UTF-8');
     });
   }
+
 
   function toggleFormManual() {
     let form = document.getElementById('form-manual-semana');
