@@ -117,7 +117,7 @@
       </div>
     </div>
 
-    <!-- OBJETIVO DE ENFOQUE -->
+        <!-- OBJETIVO DE ENFOQUE Y FILTRO DE PAUSAS -->
     <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 18px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
         <label for="input-objetivo-enfoque" style="font-size: 0.78em; color: #999;">Objetivo Enfoque (%)</label>
@@ -126,10 +126,20 @@
           <span style="font-size: 0.82em; color: #bbb;">%</span>
         </div>
       </div>
-      <div id="hoy-objetivo-resultado" style="font-size: 0.88em; font-weight: bold; color: #e0e0e0; margin-top: 4px; font-variant-numeric: tabular-nums;">
+      <div id="hoy-objetivo-resultado" style="font-size: 0.88em; font-weight: bold; color: #e0e0e0; margin-top: 4px; padding-bottom: 8px; border-bottom: 1px solid #262626; font-variant-numeric: tabular-nums;">
         Falta trabajo: 00:00:00
       </div>
+
+      <!-- CAMPO IGNORAR PAUSAS CORTAS -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+        <label for="input-min-pausa" style="font-size: 0.78em; color: #999;" title="Las pausas iguales o menores a estos minutos no sumarán en totales ni métricas">Ignorar pausas ≤</label>
+        <div style="display: flex; align-items: center; gap: 4px;">
+          <input type="number" id="input-min-pausa" min="0" max="60" step="0.5" value="0" oninput="guardarMinPausa()" style="width: 48px; padding: 3px 5px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; font-size: 0.85em; text-align: center; font-weight: bold;">
+          <span style="font-size: 0.82em; color: #bbb;">min</span>
+        </div>
+      </div>
     </div>
+
 
 
     <!-- PANEL DE ESTADÍSTICAS GENERALES -->
@@ -367,9 +377,7 @@
   }
 
   function actualizarStatsHoy(tramoEnCursoMs = 0) {
-    let esTrabajo = (numeroVuelta % 2 !== 0);
-    let trabActual = esTrabajo ? totalA + tramoEnCursoMs : totalA;
-    let descActual = !esTrabajo ? totalB + tramoEnCursoMs : totalB;
+    let { trabSum: trabActual, pausaSum: descActual } = calcularTotalesFiltradosHoy(tramoEnCursoMs);
     let totalHoy = trabActual + descActual;
     let pctHoy = totalHoy > 0 ? Math.round((trabActual / totalHoy) * 100) : 0;
 
@@ -412,27 +420,91 @@
   }
 
 
+  function guardarMinPausa() {
+    let val = parseFloat(document.getElementById('input-min-pausa').value);
+    if (!isNaN(val) && val >= 0) {
+      localStorage.setItem('min_pausa_crono', val);
+    }
+    redibujarHistorialYTotalesHoy();
+  }
+
+  function calcularTotalesFiltradosHoy(tramoEnCursoMs = 0) {
+    let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
+    let umbralMs = minMinutos * 60000;
+
+    let trabSum = 0;
+    let pausaSum = 0;
+    let pausasValidas = 0;
+    let maxBloqueTrab = 0;
+
+    registros.forEach(r => {
+      let ms = Math.round(parseFloat(r.segundos) * 1000);
+      if (r.tipo === 'Trabajo') {
+        trabSum += ms;
+        if (ms > maxBloqueTrab) maxBloqueTrab = ms;
+      } else {
+        // Solo suma la pausa si supera el umbral configurado (o si el umbral es 0)
+        if (umbralMs === 0 || ms > umbralMs) {
+          pausaSum += ms;
+          pausasValidas++;
+        }
+      }
+    });
+
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+    if (tramoEnCursoMs > 0) {
+      if (esTrabajo) {
+        trabSum += tramoEnCursoMs;
+        if (tramoEnCursoMs > maxBloqueTrab) maxBloqueTrab = tramoEnCursoMs;
+      } else {
+        if (umbralMs === 0 || tramoEnCursoMs > umbralMs) {
+          pausaSum += tramoEnCursoMs;
+          pausasValidas++;
+        }
+      }
+    }
+
+    return { trabSum, pausaSum, pausasValidas, maxBloqueTrab, umbralMs };
+  }
+
+  function redibujarHistorialYTotalesHoy() {
+    document.getElementById('historial').innerHTML = '';
+    registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
+    let { trabSum, pausaSum } = calcularTotalesFiltradosHoy(tramoActual);
+    document.getElementById('total-A').innerText = formatear(trabSum);
+    document.getElementById('total-B').innerText = formatear(pausaSum);
+    actualizarStatsHoy(tramoActual);
+  }
 
 
   function actualizar() {
     let tramoActual = (Date.now() - inicio) + acumuladoTramo;
-    let textoTramo = formatear(tramoActual), textoCorto = formatear(tramoActual, true);
+    let textoTramo = formatear(tramoActual);
+    let textoCorto = formatear(tramoActual, true);
     let esTrabajo = (numeroVuelta % 2 !== 0);
 
     document.getElementById('display-actual').innerText = textoTramo;
+
+    // Calcula los totales aplicando el filtro de minutos mínimos en pausa
+    let { trabSum, pausaSum } = calcularTotalesFiltradosHoy(tramoActual);
+    document.getElementById('total-A').innerText = formatear(trabSum);
+    document.getElementById('total-B').innerText = formatear(pausaSum);
+
     if (esTrabajo) {
-      document.getElementById('total-A').innerText = formatear(totalA + tramoActual);
       document.title = `⚫ ${textoCorto} - Trabajo`;
     } else {
-      document.getElementById('total-B').innerText = formatear(totalB + tramoActual);
       document.title = `🟢 ${textoCorto} - Pausa`;
     }
+
     if (pipWindow && !pipWindow.closed) {
       let pipDisplay = pipWindow.document.getElementById('pip-display');
       if (pipDisplay) pipDisplay.innerText = textoCorto;
     }
+
     actualizarStatsHoy(tramoActual);
   }
+
 
   function sincronizarEstadoVisual() {
     let esTrabajo = (numeroVuelta % 2 !== 0);
@@ -465,7 +537,7 @@
     localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(estado));
   }
 
-  function restaurarEstado() {
+    function restaurarEstado() {
     let guardado = localStorage.getItem('cronometro_trabajo_descanso');
     if (!guardado) return;
     try {
@@ -474,15 +546,12 @@
       numeroVuelta = e.numeroVuelta || 1; acumuladoTramo = e.acumuladoTramo || 0;
       registros = e.registros || [];
 
-      let esTrabajo = (numeroVuelta % 2 !== 0);
       document.getElementById('display-actual').innerText = formatear(acumuladoTramo);
-      document.getElementById('total-A').innerText = formatear(esTrabajo ? totalA + acumuladoTramo : totalA);
-      document.getElementById('total-B').innerText = formatear(!esTrabajo ? totalB + acumuladoTramo : totalB);
-      document.getElementById('historial').innerHTML = '';
-      registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+      redibujarHistorialYTotalesHoy();
       sincronizarEstadoVisual();
     } catch (err) { console.error(err); }
   }
+
 
   function iniciarPausar() {
     if (!intervalo) {
@@ -504,23 +573,36 @@
     let esTrabajo = (numeroVuelta % 2 !== 0);
     let categoria = esTrabajo ? 'Trabajo' : 'Pausa';
 
-    if (esTrabajo) { totalA += duracionTramo; document.getElementById('total-A').innerText = formatear(totalA); }
-    else { totalB += duracionTramo; document.getElementById('total-B').innerText = formatear(totalB); }
+    if (esTrabajo) { totalA += duracionTramo; }
+    else { totalB += duracionTramo; }
 
-    registros.push({ numero: numeroVuelta, tipo: categoria, duracionFormateada: formatear(duracionTramo), segundos: (duracionTramo / 1000).toFixed(2) });
-    agregarFilaHistorial(numeroVuelta, categoria, formatear(duracionTramo));
+    registros.push({ 
+      numero: numeroVuelta, 
+      tipo: categoria, 
+      duracionFormateada: formatear(duracionTramo), 
+      segundos: (duracionTramo / 1000).toFixed(2) 
+    });
 
     numeroVuelta++; acumuladoTramo = 0; inicio = ahora;
     document.getElementById('display-actual').innerText = '00:00.00';
+    
+    redibujarHistorialYTotalesHoy();
     sincronizarEstadoVisual();
     guardarEstado();
   }
 
-    function agregarFilaHistorial(num, categoria, tiempoTexto) {
+
+  function agregarFilaHistorial(num, categoria, tiempoTexto) {
     let esTrabajo = (categoria === 'Trabajo');
+    let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
+    let reg = registros.find(r => r.numero === num);
+    let ms = reg ? Math.round(parseFloat(reg.segundos) * 1000) : 0;
+    let ignorada = (!esTrabajo && minMinutos > 0 && ms <= minMinutos * 60000);
+
     let li = document.createElement('li');
+    li.style.opacity = ignorada ? '0.5' : '1';
     li.innerHTML = `
-      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria}</span>
+      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria} ${ignorada ? '<small style="color:#888;">(ignorada)</small>' : ''}</span>
       <div style="display: flex; align-items: center; gap: 12px;">
         <span>${tiempoTexto}</span>
         <button onclick="eliminarRegistro(${num})" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em; border: none; cursor: pointer;" title="Eliminar este tramo">✕</button>
@@ -528,6 +610,7 @@
     `;
     document.getElementById('historial').prepend(li);
   }
+
 
     function eliminarRegistro(num) {
     let idx = registros.findIndex(r => r.numero === num);
@@ -654,24 +737,43 @@
 
   function descargarExcel() {
     if (intervalo) iniciarPausar();
-    let regExport = [...registros], expA = totalA, expB = totalB;
+    let regExport = [...registros];
+
+    // Obtiene los totales reales descontando las pausas ignoradas
+    let { trabSum: expA, pausaSum: expB } = calcularTotalesFiltradosHoy(acumuladoTramo);
 
     if (acumuladoTramo > 0) {
       let esTrabajo = (numeroVuelta % 2 !== 0);
-      if (esTrabajo) expA += acumuladoTramo; else expB += acumuladoTramo;
-      regExport.push({ numero: numeroVuelta, tipo: esTrabajo ? 'Trabajo' : 'Pausa', duracionFormateada: formatear(acumuladoTramo), segundos: (acumuladoTramo / 1000).toFixed(2) });
+      regExport.push({
+        numero: numeroVuelta,
+        tipo: esTrabajo ? 'Trabajo' : 'Pausa',
+        duracionFormateada: formatear(acumuladoTramo),
+        segundos: (acumuladoTramo / 1000).toFixed(2)
+      });
     }
-    if (regExport.length === 0) { alert("No hay tiempos registrados para descargar."); return; }
+
+    if (regExport.length === 0) {
+      alert("No hay tiempos registrados para descargar.");
+      return;
+    }
 
     let csv = "\uFEFFTramo,Tipo,Tiempo (MM:SS.cc),Segundos Totales\n";
-    regExport.forEach(r => { csv += `${r.numero},${r.tipo},${r.duracionFormateada},${r.segundos}\n`; });
-    csv += `\nRESUMEN TOTAL,,,\nTotal Trabajo,,${formatear(expA)},${(expA / 1000).toFixed(2)}\nTotal Pausa,,${formatear(expB)},${(expB / 1000).toFixed(2)}\n`;
+    regExport.forEach(r => {
+      csv += `${r.numero},${r.tipo},${r.duracionFormateada},${r.segundos}\n`;
+    });
+
+    csv += `\nRESUMEN TOTAL,,,\n`;
+    csv += `Total Trabajo,,${formatear(expA)},${(expA / 1000).toFixed(2)}\n`;
+    csv += `Total Pausa,,${formatear(expB)},${(expB / 1000).toFixed(2)}\n`;
 
     let link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     link.download = `Tiempos_Trabajo_Pausa_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
   }
+
 
   function cargarExcel(event) {
     let archivo = event.target.files.item(0);
@@ -747,22 +849,9 @@
   }
 
   function guardarDiaEnSemana() {
-    if (intervalo) iniciarPausar();
-    let esTrabajo = (numeroVuelta % 2 !== 0);
-    let finalA = esTrabajo ? totalA + acumuladoTramo : totalA;
-    let finalB = !esTrabajo ? totalB + acumuladoTramo : totalB;
-    if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para guardar."); return; }
-
-    let maxBloque = 0, pausas = 0;
-    registros.forEach(r => {
-      let ms = Math.round(parseFloat(r.segundos) * 1000);
-      if (r.tipo === 'Trabajo' && ms > maxBloque) maxBloque = ms;
-      if ((r.tipo === 'Pausa' || r.tipo === 'Descanso')) pausas++;
-    });
-    if (acumuladoTramo > 0) {
-      if (esTrabajo && acumuladoTramo > maxBloque) maxBloque = acumuladoTramo;
-      if (!esTrabajo) pausas++;
-    }
+if (intervalo) iniciarPausar();
+let { trabSum: finalA, pausaSum: finalB, pausasValidas: pausas, maxBloqueTrab: maxBloque } = calcularTotalesFiltradosHoy(acumuladoTramo);
+if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para guardar."); return; }
 
     let hoyISO = new Date().toISOString().slice(0, 10);
     guardarRegistroEnHistorial(hoyISO, finalA, finalB, maxBloque, pausas, true);
@@ -1097,6 +1186,8 @@
   window.addEventListener('DOMContentLoaded', () => { 
         let objGuardado = localStorage.getItem('objetivo_enfoque_crono');
         if (objGuardado) document.getElementById('input-objetivo-enfoque').value = objGuardado;
+        let minPausaGuardado = localStorage.getItem('min_pausa_crono');
+        if (minPausaGuardado !== null) document.getElementById('input-min-pausa').value = minPausaGuardado;
         restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();
   });
 
