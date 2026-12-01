@@ -563,6 +563,18 @@
     localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(estado));
   }
 
+  function redibujarHistorialYTotalesHoy() {
+    let lista = document.getElementById('historial');
+    if (!lista) return;
+    lista.innerHTML = '';
+    registros.forEach(r => agregarFilaHistorial(r.numero, r.tipo, r.duracionFormateada));
+    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
+    let { trabSum, pausaSum } = calcularTotalesFiltradosHoy(tramoActual);
+    document.getElementById('total-A').innerText = formatear(trabSum);
+    document.getElementById('total-B').innerText = formatear(pausaSum);
+    actualizarStatsHoy(tramoActual);
+  }
+
     function restaurarEstado() {
     let guardado = localStorage.getItem('cronometro_trabajo_descanso');
     if (!guardado) return;
