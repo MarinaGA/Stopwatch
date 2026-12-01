@@ -806,7 +806,88 @@
     redibujarHistorialYTotalesHoy();
   }
 
-    function calcularTotalesFiltradosHoy(tramoEnCursoMs = 0) {
+      function calcularTotalesFiltradosHoy(tramoEnCursoMs = 0) {
+    let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
+    let maxIgnoradas = parseInt(document.getElementById('input-max-ignoradas')?.value);
+    if (isNaN(maxIgnoradas)) maxIgnoradas = 10;
+
+    let umbralMs = minMinutos * 60000;
+    let trabSum = 0;
+    let pausaSum = 0;
+    let pausasValidas = 0;
+    let contadorIgnoradas = 0;
+    let numerosIgnorados = new Set();
+
+    // 1. Primera pasada cronológica: marcar exactamente qué pausas cerradas son ignoradas
+    registros.forEach(r => {
+      let ms = Math.round(parseFloat(r.segundos) * 1000);
+      if (r.tipo === 'Trabajo') {
+        trabSum += ms;
+      } else {
+        let esCorta = (umbralMs > 0 && ms <= umbralMs);
+        if (esCorta && contadorIgnoradas < maxIgnoradas) {
+          contadorIgnoradas++;
+          numerosIgnorados.add(r.numero);
+        } else {
+          pausaSum += ms;
+          pausasValidas++;
+        }
+      }
+    });
+
+    // 2. Calcular Bloque Máximo de Trabajo uniendo rachas con múltiples pausas ignoradas
+    let maxBloqueTrab = 0;
+    let rachaAcumulada = 0;
+
+    registros.forEach(r => {
+      let ms = Math.round(parseFloat(r.segundos) * 1000);
+      if (r.tipo === 'Trabajo') {
+        rachaAcumulada += ms;
+        if (rachaAcumulada > maxBloqueTrab) maxBloqueTrab = rachaAcumulada;
+      } else {
+        // Solo rompe la racha si la pausa NO está en el conjunto de ignoradas
+        if (!numerosIgnorados.has(r.numero)) {
+          rachaAcumulada = 0;
+        }
+      }
+    });
+
+    // 3. Evaluar el tramo actual en curso
+    let esTrabajo = (numeroVuelta % 2 !== 0);
+    let rachaDisplayMs = tramoEnCursoMs;
+
+    if (esTrabajo) {
+      trabSum += tramoEnCursoMs;
+      // Recorrer registros desde el último hacia atrás sumando todos los trabajos unidos por pausas ignoradas
+      let sumaAnterior = 0;
+      for (let i = registros.length - 1; i >= 0; i--) {
+        let r = registros[i];
+        let ms = Math.round(parseFloat(r.segundos) * 1000);
+        if (r.tipo === 'Trabajo') {
+          sumaAnterior += ms;
+        } else if (numerosIgnorados.has(r.numero)) {
+          // Es una pausa ignorada: seguimos hacia atrás sin cortar la racha
+          continue;
+        } else {
+          // Es una pausa real (no ignorada): aquí se corta la racha
+          break;
+        }
+      }
+      rachaDisplayMs = sumaAnterior + tramoEnCursoMs;
+      if (rachaDisplayMs > maxBloqueTrab) maxBloqueTrab = rachaDisplayMs;
+    } else if (tramoEnCursoMs > 0) {
+      let esCorta = (umbralMs > 0 && tramoEnCursoMs <= umbralMs);
+      if (esCorta && contadorIgnoradas < maxIgnoradas) {
+        contadorIgnoradas++;
+      } else {
+        pausaSum += tramoEnCursoMs;
+        pausasValidas++;
+      }
+    }
+
+    return { trabSum, pausaSum, pausasValidas, maxBloqueTrab, numerosIgnorados, rachaDisplayMs };
+  }
+
     let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
     let maxIgnoradas = parseInt(document.getElementById('input-max-ignoradas')?.value);
     if (isNaN(maxIgnoradas)) maxIgnoradas = 10;
@@ -1016,8 +1097,7 @@
     });
 
     numeroVuelta++; acumuladoTramo = 0; inicio = ahora;
-    document.getElementById('display-actual').innerText = '00:00.00';
-    
+       
     redibujarHistorialYTotalesHoy();
     sincronizarEstadoVisual();
     guardarEstado();
