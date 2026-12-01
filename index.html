@@ -8,10 +8,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><circle cx='50' cy='54' r='40' fill='%231e1e1e' stroke='%234ade80' stroke-width='8'/><rect x='42' y='4' width='16' height='8' rx='3' fill='%234ade80'/><line x1='50' y1='54' x2='50' y2='30' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'/><line x1='50' y1='54' x2='68' y2='54' stroke='%234ade80' stroke-width='7' stroke-linecap='round'/></svg>">
 
 <style>
-  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 1120px; margin: 25px auto; padding: 0 24px; background-color: #121212; color: #f0f0f0; }
-  .layout-principal { display: flex; gap: 36px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-  .columna-izquierda { flex: 1; min-width: 320px; max-width: 660px; text-align: center; }
-  .columna-derecha { width: 310px; background: #1e1e1e; border-radius: 12px; padding: 18px; border: 1px solid #2e2e2e; text-align: left; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 1160px; margin: 25px auto; padding: 0 20px; background-color: #121212; color: #f0f0f0; }
+  .layout-principal { display: flex; gap: 28px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .columna-izquierda { flex: 1; min-width: 340px; max-width: 760px; text-align: center; }
+  .columna-derecha { width: 310px; background: #1e1e1e; border-radius: 12px; padding: 18px; border: 1px solid #2e2e2e; text-align: left; flex-shrink: 0; }
+  #panel-semanal { width: 100%; box-sizing: border-box; margin-top: 24px; text-align: left; }
   #display-actual { font-size: 4.2em; font-weight: bold; margin: 12px 0; font-variant-numeric: tabular-nums; color: #ffffff; }
   .turno-indicador { font-size: 1.2em; font-weight: bold; padding: 8px 22px; border-radius: 25px; display: inline-block; margin-bottom: 5px; }
   .activo-A { background-color: #2c2c2c; color: #ffffff; border: 1px solid #555; }
@@ -98,12 +99,96 @@
 
     <ul id="historial"></ul>
 
+    
         <div class="acciones-archivo">
       <button onclick="guardarDiaEnSemana()" style="background-color: #6f42c1;" class="btn-archivo">💾 Cerrar Día</button>
       <button onclick="descargarExcel()" style="background-color: #1d6f42;" class="btn-archivo">📥 Exportar CSV</button>
       <button onclick="document.getElementById('input-excel').click()" style="background-color: #3a3a3a; border: 1px solid #555;" class="btn-archivo">📤 Importar CSV</button>
       <input type="file" id="input-excel" accept=".csv" style="display: none;" onchange="cargarExcel(event)">
     </div>
+
+    
+<div id="panel-semanal">
+
+  <div class="cabecera-stats">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <h3 style="margin: 0; font-size: 1.15em; color: #f0f0f0;">📊 Estadísticas</h3>
+      <select id="selector-semana" onchange="renderizarTablaSemana()" style="background: #2c2c2c; color: white; border: 1px solid #555; padding: 5px 10px; border-radius: 6px; font-size: 0.9em; cursor: pointer;"></select>
+    </div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button onclick="document.getElementById('input-lote-csv').click()" class="btn-mini" style="background: #2b579a;" title="Sube uno o varios CSV con fecha en el nombre">📤 Importar CSVs</button>
+      <input type="file" id="input-lote-csv" accept=".csv" multiple style="display: none;" onchange="importarCSVsASemana(event)">
+      <button onclick="toggleFormManual()" class="btn-mini" style="background: #3a3a3a; border: 1px solid #555;">➕ Manual</button>
+      <button onclick="descargarSemanaExcel()" class="btn-mini" style="background: #1d6f42;">📥 Exportar CSV</button>
+    </div>
+  </div>
+
+  <div id="form-manual-semana" style="display: none; background: #141414; padding: 12px; border-radius: 8px; margin-bottom: 14px; border: 1px solid #333;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+      <div style="flex: 1; min-width: 125px;">
+        <label style="display: block; font-size: 0.8em; color: #aaa; margin-bottom: 4px;">Fecha</label>
+        <input type="date" id="manual-fecha" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; box-sizing: border-box;">
+      </div>
+      <div style="width: 90px;">
+        <label style="display: block; font-size: 0.8em; color: #aaa; margin-bottom: 4px;">Trabajo</label>
+        <input type="text" id="manual-trabajo" placeholder="04:30" maxlength="5" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; text-align: center; box-sizing: border-box;">
+      </div>
+      <div style="width: 90px;">
+        <label style="display: block; font-size: 0.8em; color: #4ade80; margin-bottom: 4px;">Pausa</label>
+        <input type="text" id="manual-descanso" placeholder="00:45" maxlength="5" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; text-align: center; box-sizing: border-box;">
+      </div>
+      <button onclick="agregarDiaManual()" class="btn-mini" style="background: #28a745; padding: 7px 14px;">Guardar</button>
+    </div>
+  </div>
+
+  <div class="grid-metricas">
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Ratio de Enfoque</div>
+      <div id="stat-ratio" style="font-size: 1.3em; font-weight: bold; color: #fff; margin: 2px 0;">0%</div>
+      <div style="width: 100%; height: 6px; background: #163822; border-radius: 3px; overflow: hidden; margin-top: 4px;">
+        <div id="barra-ratio" style="width: 0%; height: 100%; background: #d4d4d4; transition: width 0.3s;"></div>
+      </div>
+    </div>
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Media Trabajo / Día</div>
+      <div id="stat-media" style="font-size: 1.3em; font-weight: bold; color: #fff; margin: 2px 0;">00:00:00</div>
+      <div id="stat-dias-activos" style="font-size: 0.75em; color: #777;">0 días registrados</div>
+    </div>
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Bloque Máx. Trabajo</div>
+      <div id="stat-max-bloque" style="font-size: 1.2em; font-weight: bold; color: #e0e0e0; margin-top: 2px;">00:00:00</div>
+    </div>
+    <div class="card-metrica">
+      <div style="font-size: 0.8em; color: #999;">Media Pausas / Día</div>
+      <div id="stat-pausas" style="font-size: 1.2em; font-weight: bold; color: #4ade80; margin-top: 2px;">0</div>
+    </div>
+  </div>
+
+    <table>
+    <thead>
+      <tr>
+        <th>Día</th>
+        <th>Trabajo</th>
+        <th>Pausa</th>
+        <th>Pausas</th>
+        <th>Enfoque</th>
+        <th style="text-align: right;"></th>
+      </tr>
+    </thead>
+    <tbody id="tabla-semana-body"></tbody>
+    <tfoot>
+      <tr style="border-top: 2px solid #444; font-weight: bold; color: #ffffff;">
+        <td style="padding-top: 10px;">TOTAL SEMANA</td>
+        <td id="semana-total-trabajo" style="padding-top: 10px;">00:00:00</td>
+        <td id="semana-total-descanso" style="padding-top: 10px; color: #4ade80;">00:00:00</td>
+        <td id="semana-total-pausas" style="padding-top: 10px; color: #4ade80;">0</td>
+        <td id="semana-total-ratio" style="padding-top: 10px;">-</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
   </div> <!-- FIN COLUMNA IZQUIERDA -->
 
   <!-- COLUMNA DERECHA (Estadísticas de Hoy) -->
@@ -219,87 +304,6 @@
     </div>
    </div> <!-- FIN COLUMNA DERECHA -->
 </div> <!-- FIN LAYOUT PRINCIPAL -->
-
-<div id="panel-semanal">
-
-  <div class="cabecera-stats">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <h3 style="margin: 0; font-size: 1.15em; color: #f0f0f0;">📊 Estadísticas</h3>
-      <select id="selector-semana" onchange="renderizarTablaSemana()" style="background: #2c2c2c; color: white; border: 1px solid #555; padding: 5px 10px; border-radius: 6px; font-size: 0.9em; cursor: pointer;"></select>
-    </div>
-    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-      <button onclick="document.getElementById('input-lote-csv').click()" class="btn-mini" style="background: #2b579a;" title="Sube uno o varios CSV con fecha en el nombre">📤 Importar CSVs</button>
-      <input type="file" id="input-lote-csv" accept=".csv" multiple style="display: none;" onchange="importarCSVsASemana(event)">
-      <button onclick="toggleFormManual()" class="btn-mini" style="background: #3a3a3a; border: 1px solid #555;">➕ Manual</button>
-      <button onclick="descargarSemanaExcel()" class="btn-mini" style="background: #1d6f42;">📥 Exportar CSV</button>
-    </div>
-  </div>
-
-  <div id="form-manual-semana" style="display: none; background: #141414; padding: 12px; border-radius: 8px; margin-bottom: 14px; border: 1px solid #333;">
-    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
-      <div style="flex: 1; min-width: 125px;">
-        <label style="display: block; font-size: 0.8em; color: #aaa; margin-bottom: 4px;">Fecha</label>
-        <input type="date" id="manual-fecha" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; box-sizing: border-box;">
-      </div>
-      <div style="width: 90px;">
-        <label style="display: block; font-size: 0.8em; color: #aaa; margin-bottom: 4px;">Trabajo</label>
-        <input type="text" id="manual-trabajo" placeholder="04:30" maxlength="5" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; text-align: center; box-sizing: border-box;">
-      </div>
-      <div style="width: 90px;">
-        <label style="display: block; font-size: 0.8em; color: #4ade80; margin-bottom: 4px;">Pausa</label>
-        <input type="text" id="manual-descanso" placeholder="00:45" maxlength="5" style="width: 100%; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; text-align: center; box-sizing: border-box;">
-      </div>
-      <button onclick="agregarDiaManual()" class="btn-mini" style="background: #28a745; padding: 7px 14px;">Guardar</button>
-    </div>
-  </div>
-
-  <div class="grid-metricas">
-    <div class="card-metrica">
-      <div style="font-size: 0.8em; color: #999;">Ratio de Enfoque</div>
-      <div id="stat-ratio" style="font-size: 1.3em; font-weight: bold; color: #fff; margin: 2px 0;">0%</div>
-      <div style="width: 100%; height: 6px; background: #163822; border-radius: 3px; overflow: hidden; margin-top: 4px;">
-        <div id="barra-ratio" style="width: 0%; height: 100%; background: #d4d4d4; transition: width 0.3s;"></div>
-      </div>
-    </div>
-    <div class="card-metrica">
-      <div style="font-size: 0.8em; color: #999;">Media Trabajo / Día</div>
-      <div id="stat-media" style="font-size: 1.3em; font-weight: bold; color: #fff; margin: 2px 0;">00:00:00</div>
-      <div id="stat-dias-activos" style="font-size: 0.75em; color: #777;">0 días registrados</div>
-    </div>
-    <div class="card-metrica">
-      <div style="font-size: 0.8em; color: #999;">Bloque Máx. Trabajo</div>
-      <div id="stat-max-bloque" style="font-size: 1.2em; font-weight: bold; color: #e0e0e0; margin-top: 2px;">00:00:00</div>
-    </div>
-    <div class="card-metrica">
-      <div style="font-size: 0.8em; color: #999;">Media Pausas / Día</div>
-      <div id="stat-pausas" style="font-size: 1.2em; font-weight: bold; color: #4ade80; margin-top: 2px;">0</div>
-    </div>
-  </div>
-
-    <table>
-    <thead>
-      <tr>
-        <th>Día</th>
-        <th>Trabajo</th>
-        <th>Pausa</th>
-        <th>Pausas</th>
-        <th>Enfoque</th>
-        <th style="text-align: right;"></th>
-      </tr>
-    </thead>
-    <tbody id="tabla-semana-body"></tbody>
-    <tfoot>
-      <tr style="border-top: 2px solid #444; font-weight: bold; color: #ffffff;">
-        <td style="padding-top: 10px;">TOTAL SEMANA</td>
-        <td id="semana-total-trabajo" style="padding-top: 10px;">00:00:00</td>
-        <td id="semana-total-descanso" style="padding-top: 10px; color: #4ade80;">00:00:00</td>
-        <td id="semana-total-pausas" style="padding-top: 10px; color: #4ade80;">0</td>
-        <td id="semana-total-ratio" style="padding-top: 10px;">-</td>
-        <td></td>
-      </tr>
-    </tfoot>
-  </table>
-</div>
 
 <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 40px; flex-wrap: wrap;">
   <button onclick="exportarCopiaCompleta()" style="background-color: #2b579a; color: white; padding: 8px 14px; font-size: 0.85em;" title="Guarda todo tu historial semanal y el día actual en un archivo">🛡️ Exportar Copia (.json)</button>
