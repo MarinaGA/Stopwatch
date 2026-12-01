@@ -1618,22 +1618,34 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     document.getElementById('gen-dias').innerText = `${filtrados.length} ${filtrados.length === 1 ? getLang().diaActivo : getLang().diasActivos}`;
     document.getElementById('gen-extras').innerHTML = `${formatear(maxBloque, true)} <span style="color: #4ade80;">• ${mediaPausas} ${getLang().porDia}</span>`;
 
-    // Para la gráfica: si es 1w o 2w, rellena todos los días calendario (Lun-Dom) aunque estén a 0
-    let datosParaGrafico = [...filtrados];
-    if ((filtro === '1w' || filtro === '2w') && fechaLimiteISO && fechaFinISO) {
+    // Rellenar TODOS los días naturales del rango seleccionado para mantener huecos (gaps) reales
+    let datosParaGrafico = [];
+    let inicioRelleno = fechaLimiteISO;
+    let finRelleno = fechaFinISO || hoyISO;
+
+    // Si es "Todo el historial" (no hay fechaLimiteISO), empezar desde el primer día registrado
+    if (!inicioRelleno && filtrados.length > 0) {
+      let ordenados = [...filtrados].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
+      inicioRelleno = ordenados[0].fechaISO;
+    }
+
+    if (inicioRelleno && finRelleno && inicioRelleno <= finRelleno) {
       let mapaDias = {};
       filtrados.forEach(d => mapaDias[d.fechaISO] = d);
-      datosParaGrafico = [];
-      let cursor = new Date(fechaLimiteISO + 'T12:00:00');
-      let fin = new Date(fechaFinISO + 'T12:00:00');
+      let cursor = new Date(inicioRelleno + 'T12:00:00');
+      let fin = new Date(finRelleno + 'T12:00:00');
       while (cursor <= fin) {
         let iso = cursor.toISOString().slice(0, 10);
         datosParaGrafico.push(mapaDias[iso] || { fechaISO: iso, trabajoMs: 0, descansoMs: 0, numPausas: 0 });
         cursor.setDate(cursor.getDate() + 1);
       }
+    } else {
+      datosParaGrafico = [...filtrados];
     }
 
     ultimosDatosGrafico = datosParaGrafico;
+
+
     dibujarGraficoGeneral(datosParaGrafico);
     if (pipGraficoWindow && !pipGraficoWindow.closed) {
       actualizarContenidoPipGrafico();
