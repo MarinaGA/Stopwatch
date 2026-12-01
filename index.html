@@ -119,7 +119,7 @@
     
     <div style="background: #141414; padding: 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
       <div style="display: flex; justify-content: space-between; align-items: baseline;">
-        <span style="font-size: 0.8em; color: #999;">Enfoque Hoy</span>
+        <span id="lbl-enfoque-hoy" style="font-size: 0.8em; color: #999;">Enfoque Hoy</span>
         <span id="hoy-total-invertido" style="font-size: 0.82em; color: #bbb; font-variant-numeric: tabular-nums;">Total: 00:00:00</span>
       </div>
       <div id="hoy-ratio" style="font-size: 1.35em; font-weight: bold; color: #fff; margin: 2px 0;">0% Trabajo</div>
@@ -190,7 +190,7 @@
     </div>
 
     <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
-      <div style="font-size: 0.78em; color: #999;">Enfoque Global</div>
+      <div id="lbl-gen-enfoque" style="font-size: 0.78em; color: #999;">Enfoque Global</div>
       <div id="gen-ratio" style="font-size: 1.25em; font-weight: bold; color: #fff; margin: 2px 0;">0% Trabajo</div>
       <div style="width: 100%; height: 5px; background: #163822; border-radius: 3px; overflow: hidden; margin-top: 4px;">
         <div id="gen-barra-ratio" style="width: 0%; height: 100%; background: #d4d4d4; transition: width 0.3s;"></div>
@@ -198,18 +198,18 @@
     </div>
 
     <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
-      <div style="font-size: 0.78em; color: #999;">Total Trabajo / Pausa</div>
+      <div id="lbl-gen-totales" style="font-size: 0.78em; color: #999;">Total Trabajo / Pausa</div>
       <div id="gen-totales" style="font-size: 1.05em; font-weight: bold; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00 <span style="color: #4ade80; font-size: 0.9em;">/ 00:00:00</span></div>
     </div>
 
     <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
-      <div style="font-size: 0.78em; color: #999;">Media Trabajo / Día</div>
+      <div id="lbl-gen-media" style="font-size: 0.78em; color: #999;">Media Trabajo / Día</div>
       <div id="gen-media" style="font-size: 1.15em; font-weight: bold; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00</div>
       <div id="gen-dias" style="font-size: 0.75em; color: #777;">0 días activos</div>
     </div>
 
     <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a;">
-      <div style="font-size: 0.78em; color: #999;">Bloque Máx. / Media Pausas</div>
+      <div id="lbl-gen-extras" style="font-size: 0.78em; color: #999;">Bloque Máx. / Media Pausas</div>
       <div id="gen-extras" style="font-size: 1.05em; font-weight: bold; color: #e0e0e0; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00 <span style="color: #4ade80;">• 0/día</span></div>
     </div>
   </div> <!-- FIN COLUMNA DERECHA -->
@@ -654,38 +654,36 @@
   }
 
   function actualizarStatsHoy(tramoEnCursoMs = 0) {
+    let t = getLang();
     let { trabSum: trabActual, pausaSum: descActual } = calcularTotalesFiltradosHoy(tramoEnCursoMs);
     let totalHoy = trabActual + descActual;
     let pctHoy = totalHoy > 0 ? Math.round((trabActual / totalHoy) * 100) : 0;
 
-    document.getElementById('hoy-ratio').innerText = `${pctHoy}% Trabajo`;
+    document.getElementById('hoy-ratio').innerText = `${pctHoy}% ${t.trabajo}`;
     document.getElementById('hoy-barra-ratio').style.width = `${pctHoy}%`;
     document.getElementById('hoy-total-invertido').innerText = `Total: ${formatear(totalHoy, true)}`;
 
-    // Cálculo respecto al objetivo de enfoque
     let inputObj = document.getElementById('input-objetivo-enfoque');
     let resObj = document.getElementById('hoy-objetivo-resultado');
     let objetivo = parseFloat(inputObj.value);
 
     if (isNaN(objetivo) || objetivo <= 0 || objetivo >= 100) {
-      resObj.innerText = "Introduce un % entre 1 y 99";
+      resObj.innerText = "1 - 99%";
       resObj.style.color = "#999";
     } else if (totalHoy === 0) {
-      resObj.innerText = "Empieza para calcular";
+      resObj.innerText = "—";
       resObj.style.color = "#999";
     } else {
       let ratioDecimal = objetivo / 100;
       let pctExacto = (trabActual / totalHoy) * 100;
 
       if (pctExacto < objetivo) {
-        // Tiempo de trabajo continuo necesario para alcanzar el objetivo
         let msNecesarios = Math.ceil((ratioDecimal * totalHoy - trabActual) / (1 - ratioDecimal));
-        resObj.innerHTML = `⏳ ${getLang().faltaTrabajo}: <span style="color: #fbbf24;">${formatear(msNecesarios, true)}</span>`;
+        resObj.innerHTML = `${t.faltaTrabajo} <span style="color: #fbbf24;">${formatear(msNecesarios, true)}</span>`;
         resObj.style.color = "#e0e0e0";
       } else {
-        // Tiempo de pausa que se puede tomar sin bajar del objetivo
         let msMargenPausa = Math.floor((trabActual / ratioDecimal) - totalHoy);
-        resObj.innerHTML = `✅ ${getLang().margenPausa}: <span style="color: #4ade80;">+${formatear(msMargenPausa, true)}</span>`;
+        resObj.innerHTML = `${t.margenPausa} <span style="color: #4ade80;">+${formatear(msMargenPausa, true)}</span>`;
         resObj.style.color = "#e0e0e0";
       }
     }
@@ -695,7 +693,6 @@
       if (pipSub) pipSub.innerText = `Total: ${formatear(totalHoy, true)}  |  ${pctHoy}%`;
     }
   }
-
 
   function guardarConfigPausas() {
     let minVal = parseFloat(document.getElementById('input-min-pausa').value);
@@ -755,7 +752,9 @@
   }
 
   function agregarFilaHistorial(num, categoria, tiempoTexto) {
+    let t = getLang();
     let esTrabajo = (categoria === 'Trabajo');
+    let nombreCategoria = esTrabajo ? t.trabajo : t.pausa;
     let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
     let { numerosIgnorados } = calcularTotalesFiltradosHoy(tramoActual);
     let ignorada = (!esTrabajo && numerosIgnorados.has(num));
@@ -763,10 +762,10 @@
     let li = document.createElement('li');
     li.style.opacity = ignorada ? '0.5' : '1';
     li.innerHTML = `
-      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria} ${ignorada ? '<small style="color:#888;">(ignorada)</small>' : ''}</span>
+      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${nombreCategoria} ${ignorada ? `<small style="color:#888;">${t.ignorada}</small>` : ''}</span>
       <div style="display: flex; align-items: center; gap: 12px;">
         <span>${tiempoTexto}</span>
-        <button onclick="eliminarRegistro(${num})" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em; border: none; cursor: pointer;" title="Eliminar este tramo">✕</button>
+        <button onclick="eliminarRegistro(${num})" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em; border: none; cursor: pointer;" title="✕">✕</button>
       </div>
     `;
     document.getElementById('historial').prepend(li);
@@ -1533,19 +1532,19 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     lector.readAsText(archivo, 'UTF-8');
   }
 
-  function cambiarIdiomaApp() {
+    function cambiarIdiomaApp() {
     let langCode = document.getElementById('selector-idioma').value;
     localStorage.setItem('idioma_crono', langCode);
     let t = getLang();
 
-    // Cabecera y botones principales
+    // 1. Cabecera y botones principales
     document.getElementById('btn-guia-top').innerText = t.guiaBtn;
     document.getElementById('btn-vuelta').innerText = t.cambiar;
     document.getElementById('btn-reiniciar').innerText = t.reiniciar;
     document.getElementById('btn-pip').innerText = t.mini;
     document.querySelector('.ayuda-teclado').innerHTML = t.ayudaTeclado;
 
-    // Cajas totales y botones archivo día
+    // 2. Cajas totales y botones archivo día
     document.querySelector('.caja-A h3').innerText = t.trabajo;
     document.querySelector('.caja-B h3').innerText = t.pausa;
     let btnsDia = document.querySelectorAll('.acciones-archivo button');
@@ -1555,17 +1554,23 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       btnsDia.at(2).innerText = t.importarCsv;
     }
 
-    // Columna derecha (Hoy y General)
+    // 3. Columna derecha: Hoy y Objetivo
     let titulosDer = document.querySelectorAll('.columna-derecha h3');
     if (titulosDer.length >= 2) {
       titulosDer.at(0).innerText = t.statsHoy;
       titulosDer.at(1).innerText = t.general;
     }
-    document.querySelector('label[for="input-objetivo-enfoque"]').innerText = t.objEnfoque;
-    document.querySelector('label[for="input-min-pausa"]').innerText = t.ignorarPausas;
-    document.querySelector('label[for="input-max-ignoradas"]').innerText = t.maxIgnoradas;
+    let lblEnfoqueHoy = document.getElementById('lbl-enfoque-hoy');
+    if (lblEnfoqueHoy) lblEnfoqueHoy.innerText = t.enfoqueHoy;
 
-    // Opciones del desplegable General
+    let lblObj = document.querySelector('label[for="input-objetivo-enfoque"]');
+    if (lblObj) lblObj.innerText = t.objEnfoque;
+    let lblMinP = document.querySelector('label[for="input-min-pausa"]');
+    if (lblMinP) lblMinP.innerText = t.ignorarPausas;
+    let lblMaxI = document.querySelector('label[for="input-max-ignoradas"]');
+    if (lblMaxI) lblMaxI.innerText = t.maxIgnoradas;
+
+    // 4. Columna derecha: Desplegable y Tarjetas de Estadísticas Generales
     let selGen = document.getElementById('filtro-general');
     if (selGen && selGen.options.length >= 8) {
       selGen.options.at(0).text = t.todoHistorial;
@@ -1577,8 +1582,12 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       selGen.options.at(6).text = t.ultimoAno;
       selGen.options.at(7).text = t.rangoFechas;
     }
+    if (document.getElementById('lbl-gen-enfoque')) document.getElementById('lbl-gen-enfoque').innerText = t.enfoqueGlobal;
+    if (document.getElementById('lbl-gen-totales')) document.getElementById('lbl-gen-totales').innerText = t.totalTrabPausa;
+    if (document.getElementById('lbl-gen-media')) document.getElementById('lbl-gen-media').innerText = t.mediaTrabDia;
+    if (document.getElementById('lbl-gen-extras')) document.getElementById('lbl-gen-extras').innerText = t.bloqueMaxPausas;
 
-    // Panel semanal y gráfico
+    // 5. Panel semanal, gráfico y tarjetas semanales
     let titSem = document.querySelector('#panel-semanal h3');
     if (titSem) titSem.innerText = t.estadisticas;
     let btnsSem = document.querySelectorAll('#panel-semanal .cabecera-stats button');
@@ -1591,7 +1600,14 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     document.getElementById('lbl-leyenda-trab').innerText = t.trabajo;
     document.getElementById('lbl-leyenda-pausa').innerText = t.pausa;
 
-    // Cabeceras y pie de tabla semanal
+    let cardsSem = document.querySelectorAll('#panel-semanal .card-metrica > div:first-child');
+    if (cardsSem.length >= 4) {
+      cardsSem.at(0).innerText = t.ratioEnfoque;
+      cardsSem.at(1).innerText = t.mediaTrabDia;
+      cardsSem.at(2).innerText = t.bloqueMaxTrab;
+      cardsSem.at(3).innerText = t.mediaPausasDia;
+    }
+
     let ths = document.querySelectorAll('#panel-semanal th');
     if (ths.length >= 5) {
       ths.at(0).innerText = t.colDia;
@@ -1603,12 +1619,19 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let tdTotalSem = document.querySelector('#panel-semanal tfoot td');
     if (tdTotalSem) tdTotalSem.innerText = t.totalSemana;
 
-    // Refrescar textos dinámicos en vivo
+    // 6. Botones inferiores de Copia de Seguridad (.json)
+    let btnExpBackup = document.querySelector('button[onclick="exportarCopiaCompleta()"]');
+    if (btnExpBackup) btnExpBackup.innerText = t.exportarCopia;
+    let btnImpBackup = document.querySelector('button[onclick*="input-backup"]');
+    if (btnImpBackup) btnImpBackup.innerText = t.restaurarCopia;
+
+    // 7. Refrescar todos los cálculos y textos dinámicos
     sincronizarEstadoVisual();
     redibujarHistorialYTotalesHoy();
     actualizarSelectorSemanas();
     renderizarStatsGenerales();
   }
+
 
 
   window.addEventListener('DOMContentLoaded', () => { 
