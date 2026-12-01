@@ -320,9 +320,6 @@
   <button onclick="document.getElementById('input-backup').click()" style="background-color: #3a3a3a; color: white; padding: 8px 14px; font-size: 0.85em; border: 1px solid #555;" title="Restaura todo desde un archivo de copia de seguridad">🔄 Restaurar Copia (.json)</button>
   <input type="file" id="input-backup" accept=".json" style="display: none;" onchange="importarCopiaCompleta(event)">
 </div>
-
-<!-- VENTANA EMERGENTE (MODAL) DE GUÍA -->
-
 <!-- VENTANA EMERGENTE (MODAL) DE GUÍA -->
 <div id="modal-guia" onclick="if(event.target === this) cerrarGuia()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
   <div style="background: #1e1e1e; border: 1px solid #444; border-radius: 14px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 24px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.7);">
@@ -338,83 +335,83 @@
     </div>
 
     <!-- ESPAÑOL -->
-    <div id="guia-contenido-es" style="font-size: 0.92em; line-height: 1.55; color: #ddd;">
+    <div id="guia-contenido-es" style="font-size: 0.92em; line-height: 1.6; color: #ddd;">
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Controles y Racha</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>Espacio / Enter:</b> Alterna Trabajo/Pausa con <code>Espacio</code> y pausa/reanuda con <code>Enter</code>.</li>
-        <li><b>Racha continua:</b> Las pausas cortas ignoradas mantienen sumados los bloques de trabajo anteriores en el reloj principal.</li>
-        <li><b>🪟 Mini Ventana:</b> Abre un contador flotante siempre visible sobre otras apps (Chrome y Edge).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>Espacio / Enter:</b> Alterna Trabajo/Pausa con <code>Espacio</code> y pausa/reanuda con <code>Enter</code>.<br>
+        • <b>Racha continua:</b> Las pausas cortas ignoradas mantienen sumados los bloques de trabajo anteriores en el reloj principal.<br>
+        • <b>🪟 Mini Ventana:</b> Abre un contador flotante siempre visible sobre otras apps (Chrome y Edge).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Guardado y CSV</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>💾 Cerrar Día:</b> Guarda los totales de hoy en el historial semanal y deja el reloj a cero.</li>
-        <li><b>Exportar / Importar CSV:</b> Descarga tu jornada o carga un CSV previo (al editarlo, basta con cambiar la columna <i>Tiempo</i>).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>💾 Cerrar Día:</b> Guarda los totales de hoy en el historial semanal y deja el reloj a cero.<br>
+        • <b>Exportar / Importar CSV:</b> Descarga tu jornada o carga un CSV previo (al editarlo, basta con cambiar la columna <i>Tiempo</i>).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Gráficas y Copias</h4>
-      <ul style="margin: 0; padding-left: 18px;">
-        <li><b>Gráfica ampliable (🪟):</b> Visualiza horas, % de enfoque, total diario (<code>*</code>) y pausas en pantalla completa.</li>
-        <li><b>🛡️ Copia (.json):</b> Exporta o restaura toda tu base de datos local en un solo archivo.</li>
-      </ul>
+      <div style="padding-left: 6px;">
+        • <b>Gráfica ampliable (🪟):</b> Visualiza horas, % de enfoque, total diario (<code>*</code>) y pausas en pantalla completa.<br>
+        • <b>🛡️ Copia (.json):</b> Exporta o restaura toda tu base de datos local en un solo archivo.
+      </div>
     </div>
 
     <!-- ENGLISH -->
-    <div id="guia-contenido-en" style="display: none; font-size: 0.92em; line-height: 1.55; color: #ddd;">
+    <div id="guia-contenido-en" style="display: none; font-size: 0.92em; line-height: 1.6; color: #ddd;">
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Controls & Streak</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>Space / Enter:</b> Toggle Work/Break with <code>Spacebar</code> and pause/resume with <code>Enter</code>.</li>
-        <li><b>Focus streak:</b> Short ignored breaks keep preceding work blocks summed up on the main timer.</li>
-        <li><b>🪟 Mini Window:</b> Pops out an always-on-top floating timer over other apps (Chrome & Edge).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>Space / Enter:</b> Toggle Work/Break with <code>Spacebar</code> and pause/resume with <code>Enter</code>.<br>
+        • <b>Focus streak:</b> Short ignored breaks keep preceding work blocks summed up on the main timer.<br>
+        • <b>🪟 Mini Window:</b> Pops out an always-on-top floating timer over other apps (Chrome & Edge).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Auto-Save & CSV</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>💾 Close Day:</b> Archives today's totals into your weekly history and resets the timer.</li>
-        <li><b>Export / Import CSV:</b> Download daily splits or load a previous CSV (when editing, just update the <i>Time</i> column).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>💾 Close Day:</b> Archives today's totals into your weekly history and resets the timer.<br>
+        • <b>Export / Import CSV:</b> Download daily splits or load a previous CSV (when editing, just update the <i>Time</i> column).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Charts & Backups</h4>
-      <ul style="margin: 0; padding-left: 18px;">
-        <li><b>Expandable chart (🪟):</b> View hours, focus %, combined totals (<code>*</code>) and breaks in full screen.</li>
-        <li><b>🛡️ Backup (.json):</b> Export or restore your entire local database in a single file.</li>
-      </ul>
+      <div style="padding-left: 6px;">
+        • <b>Expandable chart (🪟):</b> View hours, focus %, combined totals (<code>*</code>) and breaks in full screen.<br>
+        • <b>🛡️ Backup (.json):</b> Export or restore your entire local database in a single file.
+      </div>
     </div>
 
     <!-- PORTUGUÊS -->
-    <div id="guia-contenido-pt" style="display: none; font-size: 0.92em; line-height: 1.55; color: #ddd;">
+    <div id="guia-contenido-pt" style="display: none; font-size: 0.92em; line-height: 1.6; color: #ddd;">
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Controlos e Sequência</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>Espaço / Enter:</b> Alterne Trabalho/Pausa com <code>Espaço</code> e pause/retome com <code>Enter</code>.</li>
-        <li><b>Sequência contínua:</b> Pausas curtas ignoradas mantêm os blocos de trabalho anteriores somados no relógio principal.</li>
-        <li><b>🪟 Mini Janela:</b> Abre um temporizador flutuante sempre visível sobre outras apps (Chrome e Edge).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>Espaço / Enter:</b> Alterne Trabalho/Pausa com <code>Espaço</code> e pause/retome com <code>Enter</code>.<br>
+        • <b>Sequência contínua:</b> Pausas curtas ignoradas mantêm os blocos de trabalho anteriores somados no relógio principal.<br>
+        • <b>🪟 Mini Janela:</b> Abre um temporizador flutuante sempre visível sobre outras apps (Chrome e Edge).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Gravação e CSV</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>💾 Fechar Dia:</b> Guarda os totais de hoje no histórico semanal e limpa o cronómetro.</li>
-        <li><b>Exportar / Importar CSV:</b> Descarregue a jornada ou carregue um CSV anterior (ao editar, altere apenas a coluna <i>Tempo</i>).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>💾 Fechar Dia:</b> Guarda os totais de hoje no histórico semanal e limpa o cronómetro.<br>
+        • <b>Exportar / Importar CSV:</b> Descarregue a jornada ou carregue um CSV anterior (ao editar, altere apenas a coluna <i>Tempo</i>).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Gráficos e Cópias</h4>
-      <ul style="margin: 0; padding-left: 18px;">
-        <li><b>Gráfico ampliável (🪟):</b> Veja horas, % de foco, total diário (<code>*</code>) e pausas em ecrã inteiro.</li>
-        <li><b>🛡️ Cópia (.json):</b> Exporte ou restaure toda a sua base de dados local num único ficheiro.</li>
-      </ul>
+      <div style="padding-left: 6px;">
+        • <b>Gráfico ampliável (🪟):</b> Veja horas, % de foco, total diário (<code>*</code>) e pausas em ecrã inteiro.<br>
+        • <b>🛡️ Cópia (.json):</b> Exporte ou restaure toda a sua base de dados local num único ficheiro.
+      </div>
     </div>
 
     <!-- FRANÇAIS -->
-    <div id="guia-contenido-fr" style="display: none; font-size: 0.92em; line-height: 1.55; color: #ddd;">
+    <div id="guia-contenido-fr" style="display: none; font-size: 0.92em; line-height: 1.6; color: #ddd;">
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Contrôles et Série</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>Espace / Entrée :</b> Basculez Travail/Pause avec <code>Espace</code> et pausez/reprenez avec <code>Entrée</code>.</li>
-        <li><b>Série continue :</b> Les courtes pauses ignorées conservent la somme des blocs de travail précédents sur le grand compteur.</li>
-        <li><b>🪟 Mini Fenêtre :</b> Ouvre un minuteur flottant toujours au premier plan (Chrome et Edge).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>Espace / Entrée :</b> Basculez Travail/Pause avec <code>Espace</code> et pausez/reprenez avec <code>Entrée</code>.<br>
+        • <b>Série continue :</b> Les courtes pauses ignorées conservent la somme des blocs de travail précédents sur le grand compteur.<br>
+        • <b>🪟 Mini Fenêtre :</b> Ouvre un minuteur flottant toujours au premier plan (Chrome et Edge).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Sauvegarde et CSV</h4>
-      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
-        <li><b>💾 Clôturer Jour :</b> Archive les totaux d'aujourd'hui dans le bilan hebdomadaire et remet à zéro.</li>
-        <li><b>Exporter / Importer CSV :</b> Téléchargez votre journée ou chargez un CSV (pour modifier, changez juste la colonne <i>Temps</i>).</li>
-      </ul>
+      <div style="margin-bottom: 14px; padding-left: 6px;">
+        • <b>💾 Clôturer Jour :</b> Archive les totaux d'aujourd'hui dans le bilan hebdomadaire et remet à zéro.<br>
+        • <b>Exporter / Importer CSV :</b> Téléchargez votre journée ou chargez un CSV (pour modifier, changez juste la colonne <i>Temps</i>).
+      </div>
       <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Graphiques et Sauvegardes</h4>
-      <ul style="margin: 0; padding-left: 18px;">
-        <li><b>Graphique agrandissable (🪟) :</b> Affichez heures, % de focus, total quotidien (<code>*</code>) et pauses en plein écran.</li>
-        <li><b>🛡️ Sauvegarde (.json) :</b> Exportez ou restaurez toute votre base locale en un seul fichier.</li>
-      </ul>
+      <div style="padding-left: 6px;">
+        • <b>Graphique agrandissable (🪟) :</b> Affichez heures, % de focus, total quotidien (<code>*</code>) et pauses en plein écran.<br>
+        • <b>🛡️ Sauvegarde (.json) :</b> Exportez ou restaurez toute votre base locale en un seul fichier.
+      </div>
     </div>
 
     <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #333; text-align: center;">
