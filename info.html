@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>⏱️ FocusTimer — Documentación y Guía</title>
+<title>⏱️ FocusTimer — Documentación / Docs</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><circle cx='50' cy='54' r='40' fill='%231e1e1e' stroke='%234ade80' stroke-width='8'/><rect x='42' y='4' width='16' height='8' rx='3' fill='%234ade80'/><line x1='50' y1='54' x2='50' y2='30' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'/><line x1='50' y1='54' x2='68' y2='54' stroke='%234ade80' stroke-width='7' stroke-linecap='round'/></svg>">
 <style>
   body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 22px; background-color: #121212; color: #e5e5e5; line-height: 1.65; }
   .header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #2e2e2e; padding-bottom: 20px; margin-bottom: 28px; }
   .btn-app { background-color: #28a745; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 0.95em; display: inline-block; transition: opacity 0.2s; }
   .btn-app:hover { opacity: 0.9; }
-  .lang-switch { display: flex; gap: 6px; }
-  .btn-lang { background: #262626; color: #bbb; border: 1px solid #444; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85em; }
+  .lang-switch { display: flex; gap: 5px; }
+  .btn-lang { background: #262626; color: #bbb; border: 1px solid #444; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85em; }
   .btn-lang.active { background: #4ade80; color: #111; border-color: #4ade80; }
   .card { background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 12px; padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
   h1 { margin: 0; font-size: 1.6em; color: #ffffff; }
@@ -29,123 +29,162 @@
     <h1>⏱️ FocusTimer</h1>
     <div id="subtitulo" style="color: #999; font-size: 0.92em;">Cronómetro de Bloques Alternos (Trabajo / Pausa)</div>
   </div>
-  <div style="display: flex; gap: 12px; align-items: center;">
+  <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
     <div class="lang-switch">
       <button onclick="setLang('es')" id="btn-es" class="btn-lang active">ES</button>
       <button onclick="setLang('en')" id="btn-en" class="btn-lang">EN</button>
+      <button onclick="setLang('pt')" id="btn-pt" class="btn-lang">PT</button>
+      <button onclick="setLang('fr')" id="btn-fr" class="btn-lang">FR</button>
     </div>
     <a href="index.html" id="btn-volver" class="btn-app">▶ Abrir Cronómetro</a>
   </div>
 </div>
 
-<!-- VERSIÓN ESPAÑOL -->
+<!-- ESPAÑOL -->
 <div id="doc-es">
   <div class="card">
-    <p style="margin: 0; font-size: 1.05em;">Una aplicación web ligera, gratuita y sin dependencias diseñada para medir jornadas de trabajo mediante bloques alternos de <b>Trabajo</b> y <b>Pausa</b>, con metas de concentración en tiempo real, filtrado inteligente de micro-pausas, modo ventana flotante y seguimiento histórico semanal y global.</p>
+    <p style="margin: 0; font-size: 1.05em;">Una aplicación web ligera, gratuita y multiidioma (ES / EN / PT / FR) diseñada para medir jornadas mediante bloques alternos de <b>Trabajo</b> y <b>Pausa</b>, con metas de enfoque en tiempo real, filtro inteligente de micro-pausas, gráficos semanales y seguimiento histórico.</p>
   </div>
-
   <div class="card">
     <h2>🎯 Medición, Atajos y Edición en Vivo</h2>
     <ul>
-      <li><b>Contadores alternos independientes:</b> Alterna entre <b>Trabajo</b> y <b>Pausa</b> acumulando dos totales separados en pantalla.</li>
-      <li><b>Atajos de teclado:</b> Pulsa <code>Espacio</code> para iniciar el cronómetro o alternar al instante entre Trabajo y Pausa, y <code>Enter</code> para pausar o reanudar el tramo actual.</li>
-      <li><b>Edición y fusión inteligente de tramos:</b> Permite eliminar cualquier tramo accidental de hoy (<code>✕</code>). Si borras una pausa intermedia, los dos bloques de trabajo adyacentes se fusionan automáticamente en uno solo para mantener intactos tus récords de concentración.</li>
-      <li><b>🪟 Mini Ventana Flotante (Picture-in-Picture):</b> Disponible en Chrome y Edge. Abre una ventana compacta siempre visible encima de otras aplicaciones con el tramo actual, el tiempo total invertido del día y el porcentaje de enfoque.</li>
-      <li><b>Indicador en pestaña:</b> El título del navegador se actualiza en tiempo real con el estado y el contador para verlo desde la barra de tareas.</li>
+      <li><b>Contadores alternos independientes:</b> Alterna entre <b>Trabajo</b> y <b>Pausa</b> acumulando totales separados.</li>
+      <li><b>Atajos de teclado:</b> Pulsa <code>Espacio</code> para iniciar o alternar entre Trabajo y Pausa, y <code>Enter</code> para pausar o reanudar.</li>
+      <li><b>Edición y fusión inteligente:</b> Elimina cualquier tramo accidental (<code>✕</code>). Al borrar una pausa intermedia, los bloques de trabajo adyacentes se fusionan automáticamente en uno solo.</li>
+      <li><b>🪟 Mini Ventana Flotante (Picture-in-Picture):</b> En Chrome y Edge abre un contador flotante siempre visible encima de otras ventanas con el tiempo total del día y tu % de enfoque.</li>
     </ul>
   </div>
-
   <div class="card">
-    <h2>🎛️ Objetivo de Enfoque y Filtro de Pausas Cortas</h2>
+    <h2>🎛️ Objetivo de Enfoque y Filtro de Micro-Pausas</h2>
     <ul>
-      <li><b>Objetivo de Enfoque (%):</b> Define tu meta diaria (por ejemplo, <code>80%</code>). La aplicación calcula segundo a segundo cuánto tiempo continuo de <b>Trabajo</b> te falta para alcanzarla o cuánto <b>margen de Pausa</b> te puedes permitir sin bajar de tu objetivo.</li>
-      <li><b>Filtro de micro-pausas:</b> Configura una duración mínima en minutos (ej. <code>2 min</code>) y un límite máximo diario (ej. <code>10 uds</code>). Las primeras pausas cortas por debajo de ese umbral se perdonan (se marcan como <i>ignorada</i>) y no restan enfoque; a partir del máximo permitido, comienzan a contabilizarse con normalidad.</li>
+      <li><b>Objetivo de Enfoque (%):</b> Define tu meta diaria (ej. <code>80%</code>) y calcula en vivo cuánto tiempo seguido de <b>Trabajo</b> te falta o cuánto <b>margen de Pausa</b> tienes disponible.</li>
+      <li><b>Filtro de micro-pausas:</b> Configura una duración mínima (ej. <code>2 min</code>) y un máximo diario de pausas perdonadas (ej. <code>10 uds</code>). A partir de ese límite empiezan a contabilizarse normalmente.</li>
     </ul>
   </div>
-
   <div class="card">
-    <h2>💾 Persistencia, CSV y Copias de Seguridad</h2>
+    <h2>📊 Gráficos, CSV y Copias de Seguridad</h2>
     <ul>
-      <li><b>Autoguardado automático:</b> Conserva todos los tiempos, tramos y preferencias en tu navegador aunque recargues o cierres la pestaña. Solo se borra al confirmar el reinicio o al cerrar el día.</li>
-      <li><b>💾 Cerrar Día:</b> Guarda los totales de hoy en el historial semanal y deja el contador a cero listo para la siguiente jornada.</li>
-      <li><b>📥 Exportar CSV / 📤 Importar CSV:</b> Descarga el desglose completo de tu jornada en <code>.csv</code> o sube un archivo previo para continuar desde ese punto. Si editas un CSV manualmente, basta con modificar la columna <b>Tiempo (<code>MM:SS.cc</code>)</b>; el sistema recalcula los segundos automáticamente.</li>
-      <li><b>🛡️ Copia de Seguridad Completa (.json):</b> Exporta toda tu base de datos local (historial semanal, sesión en curso y configuraciones) en un único archivo para migrar o restaurar tus datos en otro navegador o dispositivo.</li>
+      <li><b>Gráficos visuales y Estadísticas:</b> Evolución diaria en barras apiladas (Trabajo vs. Pausa), métricas semanales y filtros globales (1 semana, 2 semanas, 1, 3, 6 meses, 1 año o rango personalizado).</li>
+      <li><b>Exportar / Importar CSV y Copias (.json):</b> Guarda o retoma jornadas en <code>.csv</code> (editando solo la columna Tiempo) y exporta toda tu base de datos local en un único archivo <code>.json</code>.</li>
     </ul>
   </div>
-
-  <div class="card">
-    <h2>📊 Estadísticas en Tiempo Real e Histórico</h2>
-    <ul>
-      <li><b>Panel de Hoy:</b> Muestra en vivo el <b>% de Enfoque</b>, el tiempo total invertido (Trabajo + Pausa) y el cálculo hacia tu objetivo diario.</li>
-      <li><b>Estadísticas Generales con filtros:</b> Métricas globales (% de enfoque, totales acumulados, media diaria de trabajo, bloque máximo de concentración y media de pausas) filtrables por <b>Todo el historial</b>, <b>Última semana</b>, <b>Últimas 2 semanas</b>, <b>Último mes</b>, <b>3 meses</b>, <b>6 meses</b>, <b>1 año</b> o un <b>Rango de fechas personalizado</b>.</li>
-      <li><b>Resumen Semanal histórico:</b> Agrupa automáticamente los días cerrados de lunes a domingo con un selector desplegable para consultar semanas anteriores.</li>
-      <li><b>📤 Importar CSVs:</b> Selecciona múltiples archivos diarios a la vez; la app extrae la fecha directamente del nombre del archivo (<code>YYYY-MM-DD</code>) para organizarlos en su semana correspondiente.</li>
-      <li><b>➕ Manual y Exportar CSV Semanal:</b> Añade días anteriores a mano y descarga el informe completo de cualquier semana en CSV.</li>
-    </ul>
-  </div>
-
-  <div class="footer">🔒 <b>Privacidad total:</b> No requiere servidores ni cuentas. Todos los datos se almacenan localmente en el navegador de cada usuario.</div>
+  <div class="footer">🔒 <b>Privacidad total:</b> Sin servidores ni cuentas. Todos los datos se almacenan localmente en tu navegador.</div>
 </div>
 
-<!-- VERSIÓN INGLÉS -->
+<!-- ENGLISH -->
 <div id="doc-en" style="display: none;">
   <div class="card">
-    <p style="margin: 0; font-size: 1.05em;">A lightweight, zero-dependency web application built to track work sessions using alternating <b>Work</b> and <b>Break</b> intervals, featuring live focus targets, smart micro-break filtering, a floating Picture-in-Picture mini window, and weekly/global historical analytics.</p>
+    <p style="margin: 0; font-size: 1.05em;">A lightweight, free, multilingual (ES / EN / PT / FR) web app built to track workdays using alternating <b>Work</b> and <b>Break</b> intervals, featuring live focus targets, smart micro-break filtering, weekly visual charts, and historical analytics.</p>
   </div>
-
   <div class="card">
     <h2>🎯 Time Tracking, Shortcuts & Live Editing</h2>
     <ul>
       <li><b>Dual Independent Counters:</b> Seamlessly switch between <b>Work</b> and <b>Break</b> intervals while tracking separate cumulative totals.</li>
-      <li><b>Keyboard Shortcuts:</b> Press <code>Spacebar</code> to start the timer or toggle immediately between Work and Break, and <code>Enter</code> to pause or resume the current interval.</li>
-      <li><b>Smart Interval Deletion & Merging:</b> Delete any accidental split (<code>✕</code>). Removing an intermediate break automatically merges the two surrounding work blocks into a single continuous session to preserve accurate focus records.</li>
-      <li><b>🪟 Floating Mini Window (Picture-in-Picture):</b> Supported on Chrome and Edge. Pops out an always-on-top mini timer displaying the active interval, total daily time invested, and live focus percentage.</li>
-      <li><b>Dynamic Tab Title:</b> Updates the browser tab title in real time so you can monitor your active session from the taskbar.</li>
+      <li><b>Keyboard Shortcuts:</b> Press <code>Spacebar</code> to start or toggle between Work and Break, and <code>Enter</code> to pause or resume.</li>
+      <li><b>Smart Deletion & Merging:</b> Remove any accidental split (<code>✕</code>). Deleting an intermediate break automatically merges surrounding work blocks into a single continuous session.</li>
+      <li><b>🪟 Floating Mini Window (Picture-in-Picture):</b> Supported on Chrome and Edge; pops out an always-on-top timer with total daily time and live focus percentage.</li>
     </ul>
   </div>
-
   <div class="card">
     <h2>🎛️ Focus Target & Micro-Break Filtering</h2>
     <ul>
-      <li><b>Daily Focus Target (%):</b> Set your target focus ratio (e.g., <code>80%</code>). Calculates in real time how much continuous <b>Work</b> time is needed to reach your goal, or how much <b>Break buffer</b> you have left before dropping below it.</li>
-      <li><b>Smart Micro-Break Filter:</b> Set a minimum break threshold in minutes (e.g., <code>2 min</code>) and a daily allowance (e.g., <code>10</code>). Short breaks within the limit are forgiven (marked as <i>ignored</i>) and excluded from totals; once the daily cap is exceeded, subsequent short breaks are counted normally.</li>
+      <li><b>Daily Focus Target (%):</b> Set your target focus ratio (e.g., <code>80%</code>) to see in real time how much continuous <b>Work</b> time is needed or how much <b>Break buffer</b> remains.</li>
+      <li><b>Smart Micro-Break Filter:</b> Set a minimum threshold (e.g., <code>2 min</code>) and a daily cap (e.g., <code>10</code>). Short breaks within the limit are forgiven; subsequent ones are counted normally.</li>
     </ul>
   </div>
-
   <div class="card">
-    <h2>💾 Auto-Save, CSV & Full Backups</h2>
+    <h2>📊 Visual Charts, CSV & Full Backups</h2>
     <ul>
-      <li><b>Automatic Persistence:</b> Uses browser storage to preserve active timers, split history, and settings across page reloads or accidental browser closures.</li>
-      <li><b>💾 Close Day:</b> Archives today's totals into your weekly history and resets the daily timer for your next session.</li>
-      <li><b>📥 Export CSV / 📤 Import CSV:</b> Export your daily breakdown to <code>.csv</code> or upload a previous file to resume tracking. When editing a CSV manually, you only need to update the <b>Time (<code>MM:SS.cc</code>)</b> column—seconds are recalculated automatically.</li>
-      <li><b>🛡️ Full Backup & Restore (.json):</b> Export your entire local database (weekly history, active session, and filter settings) into a single file to migrate or restore everything across browsers and devices effortlessly.</li>
+      <li><b>Visual Charts & Analytics:</b> Daily stacked bar charts (Work vs. Break), weekly summaries, and global filters (1 week, 2 weeks, 1, 3, 6 months, 1 year, or custom date range).</li>
+      <li><b>CSV Export / Import & Backups (.json):</b> Export or resume daily <code>.csv</code> files (editing only the Time column) and back up your entire local database into a single <code>.json</code> file.</li>
     </ul>
   </div>
-
+  <div class="footer">🔒 <b>100% Private:</b> No backend or accounts required. All data remains stored locally in your browser.</div>
+</div>
+<!-- PORTUGUÊS -->
+<div id="doc-pt" style="display: none;">
   <div class="card">
-    <h2>📊 Live & Historical Analytics</h2>
+    <p style="margin: 0; font-size: 1.05em;">Uma aplicação web leve, gratuita e multilingue (ES / EN / PT / FR) concebida para medir jornadas de trabalho através de blocos alternados de <b>Trabalho</b> e <b>Pausa</b>, com metas de foco em tempo real, filtro inteligente de micro-pausas, gráficos semanais e histórico.</p>
+  </div>
+  <div class="card">
+    <h2>🎯 Medição, Atalhos e Edição ao Vivo</h2>
     <ul>
-      <li><b>Today's Panel:</b> Displays live <b>Focus Ratio (%)</b>, total time invested (Work + Break), and progress toward your daily goal.</li>
-      <li><b>Filterable Global Statistics:</b> Tracks overall focus percentage, cumulative totals, daily work average, longest uninterrupted work block, and daily break average. Filter by <b>All time</b>, <b>Last week</b>, <b>Last 2 weeks</b>, <b>Last month</b>, <b>3 months</b>, <b>6 months</b>, <b>1 year</b>, or a <b>Custom date range</b>.</li>
-      <li><b>Weekly History:</b> Automatically organizes closed workdays into Monday–Sunday weeks with a dropdown selector to browse past weeks.</li>
-      <li><b>📤 Bulk CSV Import:</b> Select multiple daily <code>.csv</code> files at once; the app automatically parses the <code>YYYY-MM-DD</code> date from each filename and assigns it to the right week.</li>
-      <li><b>➕ Manual Entry & Weekly CSV Export:</b> Add past records manually and export any weekly summary directly to CSV.</li>
+      <li><b>Contadores alternados independentes:</b> Alterne entre <b>Trabalho</b> e <b>Pausa</b> acumulando dois totais separados no ecrã.</li>
+      <li><b>Atalhos de teclado:</b> Prima <code>Espaço</code> para iniciar ou alternar entre Trabalho e Pausa, e <code>Enter</code> para pausar ou retomar.</li>
+      <li><b>Edição e fusão inteligente:</b> Elimine qualquer registo acidental (<code>✕</code>). Ao apagar uma pausa intermédia, os blocos de trabalho adjacentes fundem-se automaticamente num só.</li>
+      <li><b>🪟 Mini Janela Flutuante (Picture-in-Picture):</b> Disponível no Chrome e Edge; abre um temporizador sempre visível sobre outras janelas com o tempo total do dia e a percentagem de foco.</li>
     </ul>
   </div>
+  <div class="card">
+    <h2>🎛️ Meta de Foco e Filtro de Micro-Pausas</h2>
+    <ul>
+      <li><b>Meta de Foco (%):</b> Defina o seu objetivo diário (ex. <code>80%</code>) e calcule em direto quanto tempo contínuo de <b>Trabalho</b> falta ou qual a <b>margem de Pausa</b> disponível.</li>
+      <li><b>Filtro de micro-pausas:</b> Configure uma duração mínima (ex. <code>2 min</code>) e um limite máximo diário de pausas perdoadas (ex. <code>10 un.</code>). A partir desse limite passam a contar normalmente.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>📊 Gráficos, CSV e Cópias de Segurança</h2>
+    <ul>
+      <li><b>Gráficos visuais e Estatísticas:</b> Evolução diária em barras empilhadas (Trabalho vs. Pausa), resumos semanais e filtros globais (1 semana, 2 semanas, 1, 3, 6 meses, 1 ano ou intervalo personalizado).</li>
+      <li><b>Exportar / Importar CSV e Cópias (.json):</b> Guarde ou retome jornadas em <code>.csv</code> (editando apenas a coluna Tempo) e exporte toda a sua base de dados local num único ficheiro <code>.json</code>.</li>
+    </ul>
+  </div>
+  <div class="footer">🔒 <b>Privacidade total:</b> Sem servidores nem contas. Todos os dados ficam guardados localmente no seu navegador.</div>
+</div>
 
-  <div class="footer">🔒 <b>100% Private:</b> No backend or accounts required. All tracking data remains stored locally inside each user's browser.</div>
+<!-- FRANÇAIS -->
+<div id="doc-fr" style="display: none;">
+  <div class="card">
+    <p style="margin: 0; font-size: 1.05em;">Une application web légère, gratuite et multilingue (ES / EN / PT / FR) conçue pour mesurer vos journées via des blocs alternés de <b>Travail</b> et de <b>Pause</b>, avec objectifs de concentration en temps réel, filtrage intelligent des micro-pauses, graphiques hebdomadaires et historique.</p>
+  </div>
+  <div class="card">
+    <h2>🎯 Suivi, Raccourcis et Édition en Direct</h2>
+    <ul>
+      <li><b>Compteurs alternés indépendants :</b> Alternez entre <b>Travail</b> et <b>Pause</b> en cumulant deux totaux distincts à l'écran.</li>
+      <li><b>Raccourcis clavier :</b> Appuyez sur <code>Espace</code> pour démarrer ou basculer entre Travail et Pause, et sur <code>Entrée</code> pour mettre en pause ou reprendre.</li>
+      <li><b>Édition et fusion intelligente :</b> Supprimez tout segment accidentel (<code>✕</code>). La suppression d'une pause intermédiaire fusionne automatiquement les deux blocs de travail adjacents en un seul.</li>
+      <li><b>🪟 Mini Fenêtre Flottante (Picture-in-Picture) :</b> Disponible sur Chrome et Edge ; ouvre un minuteur toujours au premier plan affichant le temps total du jour et votre taux de focus.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🎛️ Objectif de Focus et Filtrage des Micro-Pauses</h2>
+    <ul>
+      <li><b>Objectif de Focus (%) :</b> Définissez votre cible quotidienne (ex. <code>80%</code>) pour voir en direct le temps de <b>Travail</b> continu requis ou la <b>marge de Pause</b> restante.</li>
+      <li><b>Filtre de micro-pauses :</b> Configurez une durée minimale (ex. <code>2 min</code>) et un plafond quotidien de pauses ignorées (ex. <code>10</code>). Au-delà de cette limite, elles sont comptabilisées normalement.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>📊 Graphiques, CSV et Sauvegardes</h2>
+    <ul>
+      <li><b>Graphiques visuels et Statistiques :</b> Évolution quotidienne en barres empilées (Travail vs. Pause), bilans hebdomadaires et filtres globaux (1 semaine, 2 semaines, 1, 3, 6 mois, 1 an ou plage personnalisée).</li>
+      <li><b>Exporter / Importer CSV et Sauvegardes (.json) :</b> Exportez ou reprenez vos journées en <code>.csv</code> (en modifiant uniquement la colonne Temps) et sauvegardez toute votre base locale dans un seul fichier <code>.json</code>.</li>
+    </ul>
+  </div>
+  <div class="footer">🔒 <b>Confidentialité totale :</b> Sans serveur ni compte. Toutes vos données restent stockées localement dans votre navigateur.</div>
 </div>
 
 <script>
+  const TEXTOS_HEADER = {
+    es: { sub: 'Cronómetro de Bloques Alternos (Trabajo / Pausa)', btn: '▶ Abrir Cronómetro' },
+    en: { sub: 'Alternating Work & Break Stopwatch', btn: '▶ Open Stopwatch' },
+    pt: { sub: 'Cronómetro de Blocos Alternados (Trabalho / Pausa)', btn: '▶ Abrir Cronómetro' },
+    fr: { sub: 'Chronomètre à Blocs Alternés (Travail / Pause)', btn: '▶ Ouvrir le Chronomètre' }
+  };
+
   function setLang(lang) {
-    let es = (lang === 'es');
-    document.getElementById('doc-es').style.display = es ? 'block' : 'none';
-    document.getElementById('doc-en').style.display = es ? 'none' : 'block';
-    document.getElementById('btn-es').className = es ? 'btn-lang active' : 'btn-lang';
-    document.getElementById('btn-en').className = !es ? 'btn-lang active' : 'btn-lang';
-    document.getElementById('subtitulo').innerText = es ? 'Cronómetro de Bloques Alternos (Trabajo / Pausa)' : 'Alternating Work & Break Stopwatch';
-    document.getElementById('btn-volver').innerText = es ? '▶ Abrir Cronómetro' : '▶ Open Stopwatch';
+    ['es', 'en', 'pt', 'fr'].forEach(l => {
+      document.getElementById('doc-' + l).style.display = (l === lang) ? 'block' : 'none';
+      document.getElementById('btn-' + l).className = (l === lang) ? 'btn-lang active' : 'btn-lang';
+    });
+    document.getElementById('subtitulo').innerText = TEXTOS_HEADER[lang].sub;
+    document.getElementById('btn-volver').innerText = TEXTOS_HEADER[lang].btn;
+    localStorage.setItem('idioma_crono', lang);
   }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    let guardado = localStorage.getItem('idioma_crono');
+    if (guardado && TEXTOS_HEADER[guardado]) setLang(guardado);
+  });
 </script>
 </body>
 </html>
