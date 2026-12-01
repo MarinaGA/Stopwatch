@@ -204,16 +204,18 @@
       <div id="lbl-gen-extras" style="font-size: 0.78em; color: #999;">Bloque Máx. / Media Pausas</div>
         <div id="gen-extras" style="font-size: 1.05em; font-weight: bold; color: #e0e0e0; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00 <span style="color: #4ade80;">• 0/día</span></div>
         </div>
- <!-- GRÁFICO EVOLUCIÓN GENERAL -->
+    <!-- GRÁFICO EVOLUCIÓN GENERAL -->
     <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 12px; margin-top: 8px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.76em; color: #999;">
-        <span id="lbl-grafico-titulo">📈 Evolución</span>
-        <div style="display: flex; gap: 8px;">
-          <span><span style="display: inline-block; width: 7px; height: 7px; background: #d4d4d4; border-radius: 2px; margin-right: 3px;"></span><span id="lbl-leyenda-trab">Trabajo</span></span>
-          <span><span style="display: inline-block; width: 7px; height: 7px; background: #4ade80; border-radius: 2px; margin-right: 3px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; font-size: 0.72em; color: #999;">
+        <span id="lbl-grafico-titulo" style="font-weight: bold; color: #ccc;">📈 Evolución</span>
+        <div style="display: flex; gap: 7px; flex-wrap: wrap;">
+          <span><span style="display: inline-block; width: 7px; height: 7px; background: #d4d4d4; border-radius: 50%; margin-right: 3px;"></span><span id="lbl-leyenda-trab">Trabajo</span></span>
+          <span><span style="display: inline-block; width: 7px; height: 7px; background: #4ade80; border-radius: 50%; margin-right: 3px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
+          <span><span style="display: inline-block; width: 7px; height: 7px; background: #fbbf24; border-radius: 50%; margin-right: 3px;"></span>%</span>
+          <span><span style="display: inline-block; width: 7px; height: 7px; background: rgba(56, 189, 248, 0.45); border-radius: 1px; margin-right: 3px;"></span><span id="lbl-leyenda-pausas-n">Pausas</span></span>
         </div>
       </div>
-      <div id="grafico-general" style="height: 115px; width: 100%;"></div>
+      <div id="grafico-general" style="height: 135px; width: 100%;"></div>
     </div>
    </div> <!-- FIN COLUMNA DERECHA -->
 </div> <!-- FIN LAYOUT PRINCIPAL -->
@@ -594,59 +596,89 @@
     return IDIOMAS[l] || IDIOMAS.es;
   }
 
-      function dibujarGraficoGeneral(diasFiltrados) {
+    function dibujarGraficoGeneral(diasFiltrados) {
     let contenedor = document.getElementById('grafico-general');
     if (!contenedor) return;
     contenedor.innerHTML = '';
 
-    // Ordenar cronológicamente de más antiguo a más reciente
     let datos = [...diasFiltrados].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
 
     if (datos.length === 0) {
-      contenedor.innerHTML = `<div style="color: #666; font-size: 0.85em; text-align: center; padding-top: 40px;">—</div>`;
+      contenedor.innerHTML = `<div style="color: #666; font-size: 0.85em; text-align: center; padding-top: 45px;">—</div>`;
       return;
     }
 
     let t = getLang();
-    let maxVal = Math.max(...datos.map(d => Math.max(d.trabajoMs, d.descansoMs)), 1);
+    let maxValTiempo = Math.max(...datos.map(d => Math.max(d.trabajoMs, d.descansoMs)), 1);
+    let maxPausas = Math.max(...datos.map(d => d.numPausas || 0), 1);
     let muchosDatos = datos.length > 10;
 
-    let w = 280, h = 115;
-    let padX = muchosDatos ? 12 : 24;
+    let w = 280, h = 135;
+    let padX = muchosDatos ? 14 : 24;
     let padTop = 16, padBot = 20;
     let anchoUtil = w - padX * 2;
     let altoUtil = h - padTop - padBot;
 
     let puntosTrab = [];
     let puntosPausa = [];
+    let puntosPct = [];
+    let barrasPausas = [];
+
+    let anchoBarra = Math.min(18, Math.max(4, (anchoUtil / Math.max(datos.length, 1)) * 0.55));
 
     datos.forEach((dia, i) => {
       let x = datos.length === 1 ? w / 2 : padX + (i / (datos.length - 1)) * anchoUtil;
-      let yTrab = padTop + altoUtil - (dia.trabajoMs / maxVal) * altoUtil;
-      let yPausa = padTop + altoUtil - (dia.descansoMs / maxVal) * altoUtil;
+      let totalDia = dia.trabajoMs + dia.descansoMs;
+      let pctEnfoque = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
+      let numPausas = dia.numPausas || 0;
+
+      let yTrab = padTop + altoUtil - (dia.trabajoMs / maxValTiempo) * altoUtil;
+      let yPausa = padTop + altoUtil - (dia.descansoMs / maxValTiempo) * altoUtil;
+      let yPct = padTop + altoUtil - (pctEnfoque / 100) * altoUtil;
+
+      let altoBarra = (numPausas / maxPausas) * altoUtil;
+      let yBarra = padTop + altoUtil - altoBarra;
+
       let fechaCorta = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(t.locale, { day: '2-digit', month: '2-digit' });
 
       puntosTrab.push({ x, y: yTrab, ms: dia.trabajoMs, fecha: fechaCorta });
       puntosPausa.push({ x, y: yPausa, ms: dia.descansoMs, fecha: fechaCorta });
+      puntosPct.push({ x, y: yPct, pct: pctEnfoque, fecha: fechaCorta });
+      barrasPausas.push({ x: x - anchoBarra / 2, y: yBarra, w: anchoBarra, h: altoBarra, count: numPausas, fecha: fechaCorta });
     });
-
-    let polyTrab = puntosTrab.map(p => `${p.x},${p.y}`).join(' ');
-    let polyPausa = puntosPausa.map(p => `${p.x},${p.y}`).join(' ');
 
     let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%; overflow: visible;">
       <line x1="${padX}" y1="${padTop}" x2="${w - padX}" y2="${padTop}" stroke="#262626" stroke-dasharray="3,3" />
       <line x1="${padX}" y1="${padTop + altoUtil / 2}" x2="${w - padX}" y2="${padTop + altoUtil / 2}" stroke="#262626" stroke-dasharray="3,3" />`;
 
+    // 1. Barras de fondo para el número de pausas (azul translúcido para no tapar las líneas)
+    barrasPausas.forEach(b => {
+      if (b.h > 0) {
+        svgHTML += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="rgba(56, 189, 248, 0.22)">
+          <title>${b.fecha} — ${t.colPausas}: ${b.count}</title>
+        </rect>`;
+      }
+    });
+
+    // 2. Las 3 líneas (Trabajo, Pausa y % Enfoque)
     if (datos.length > 1) {
+      let polyTrab = puntosTrab.map(p => `${p.x},${p.y}`).join(' ');
+      let polyPausa = puntosPausa.map(p => `${p.x},${p.y}`).join(' ');
+      let polyPct = puntosPct.map(p => `${p.x},${p.y}`).join(' ');
+      let grosor = muchosDatos ? '1.6' : '2';
+
       svgHTML += `
-        <polyline fill="none" stroke="#d4d4d4" stroke-width="${muchosDatos ? '1.8' : '2.2'}" stroke-linecap="round" stroke-linejoin="round" points="${polyTrab}" />
-        <polyline fill="none" stroke="#4ade80" stroke-width="${muchosDatos ? '1.8' : '2.2'}" stroke-linecap="round" stroke-linejoin="round" points="${polyPausa}" />`;
+        <polyline fill="none" stroke="#fbbf24" stroke-width="${grosor}" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round" points="${polyPct}" />
+        <polyline fill="none" stroke="#d4d4d4" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round" points="${polyTrab}" />
+        <polyline fill="none" stroke="#4ade80" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round" points="${polyPausa}" />`;
     }
 
-    let radioPunto = muchosDatos ? 2.5 : 3.5;
+    // 3. Puntos interactivos y etiquetas
+    let radioPunto = muchosDatos ? 2.2 : 3.2;
 
     puntosTrab.forEach((pt, idx) => {
       let pp = puntosPausa[idx];
+      let pe = puntosPct[idx];
       let mostrarFecha = !muchosDatos || idx === 0 || idx === datos.length - 1 || idx === Math.floor(datos.length / 2);
 
       if (mostrarFecha) {
@@ -654,28 +686,22 @@
       }
 
       svgHTML += `
-        <circle cx="${pt.x}" cy="${pt.y}" r="${radioPunto}" fill="#141414" stroke="#d4d4d4" stroke-width="1.8">
+        <circle cx="${pe.x}" cy="${pe.y}" r="${radioPunto}" fill="#141414" stroke="#fbbf24" stroke-width="1.6">
+          <title>${pe.fecha} — ${t.colEnfoque}: ${pe.pct}%</title>
+        </circle>
+        <circle cx="${pt.x}" cy="${pt.y}" r="${radioPunto}" fill="#141414" stroke="#d4d4d4" stroke-width="1.6">
           <title>${pt.fecha} — ${t.trabajo}: ${formatear(pt.ms, true)}</title>
         </circle>
-        <circle cx="${pp.x}" cy="${pp.y}" r="${radioPunto}" fill="#141414" stroke="#4ade80" stroke-width="1.8">
+        <circle cx="${pp.x}" cy="${pp.y}" r="${radioPunto}" fill="#141414" stroke="#4ade80" stroke-width="1.6">
           <title>${pp.fecha} — ${t.pausa}: ${formatear(pp.ms, true)}</title>
         </circle>`;
-
-      if (!muchosDatos) {
-        svgHTML += `
-          <text x="${pt.x}" y="${pt.y - 7}" fill="#e0e0e0" font-size="8.5" font-weight="bold" text-anchor="middle">${formatear(pt.ms, true).slice(0, 5)}</text>
-          <text x="${pp.x}" y="${pp.y + 12}" fill="#4ade80" font-size="8" text-anchor="middle">${formatear(pp.ms, true).slice(0, 5)}</text>`;
-      }
     });
 
     svgHTML += `</svg>`;
     contenedor.innerHTML = svgHTML;
   }
 
-
-
-
-    let inicio = 0, acumuladoTramo = 0, intervalo = null;
+  let inicio = 0, acumuladoTramo = 0, intervalo = null;
   let totalA = 0, totalB = 0, numeroVuelta = 1;
   let registros = [], pipWindow = null;
 
@@ -1644,6 +1670,8 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     setTexto('#lbl-grafico-titulo', t.graficoTitulo);
     setTexto('#lbl-leyenda-trab', t.trabajo);
     setTexto('#lbl-leyenda-pausa', t.pausa);
+    setTexto('#lbl-leyenda-pausas-n', t.colPausas);
+
 
     let cardsSem = document.querySelectorAll('#panel-semanal .card-metrica > div:first-child');
     if (cardsSem.length >= 4) {
