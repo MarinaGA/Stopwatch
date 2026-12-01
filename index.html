@@ -601,7 +601,7 @@
     return IDIOMAS[l] || IDIOMAS.es;
   }
 
-    function dibujarGraficoGeneral(diasFiltrados) {
+      function dibujarGraficoGeneral(diasFiltrados) {
     let contenedor = document.getElementById('grafico-general');
     if (!contenedor) return;
     contenedor.innerHTML = '';
@@ -618,10 +618,11 @@
     let maxPausas = Math.max(...datos.map(d => d.numPausas || 0), 1);
     let muchosDatos = datos.length > 10;
 
-    let w = 280, h = 135;
-    let padX = muchosDatos ? 14 : 24;
-    let padTop = 16, padBot = 20;
-    let anchoUtil = w - padX * 2;
+    let w = 280, h = 140;
+    // Márgenes laterales para dejar sitio a los ejes Y izquierdo (% enfoque) y derecho (nº pausas)
+    let padLeft = 26, padRight = 22;
+    let padTop = 18, padBot = 20;
+    let anchoUtil = w - padLeft - padRight;
     let altoUtil = h - padTop - padBot;
 
     let puntosTrab = [];
@@ -632,7 +633,7 @@
     let anchoBarra = Math.min(18, Math.max(4, (anchoUtil / Math.max(datos.length, 1)) * 0.55));
 
     datos.forEach((dia, i) => {
-      let x = datos.length === 1 ? w / 2 : padX + (i / (datos.length - 1)) * anchoUtil;
+      let x = datos.length === 1 ? padLeft + anchoUtil / 2 : padLeft + (i / (datos.length - 1)) * anchoUtil;
       let totalDia = dia.trabajoMs + dia.descansoMs;
       let pctEnfoque = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
       let numPausas = dia.numPausas || 0;
@@ -652,11 +653,25 @@
       barrasPausas.push({ x: x - anchoBarra / 2, y: yBarra, w: anchoBarra, h: altoBarra, count: numPausas, fecha: fechaCorta });
     });
 
-    let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%; overflow: visible;">
-      <line x1="${padX}" y1="${padTop}" x2="${w - padX}" y2="${padTop}" stroke="#262626" stroke-dasharray="3,3" />
-      <line x1="${padX}" y1="${padTop + altoUtil / 2}" x2="${w - padX}" y2="${padTop + altoUtil / 2}" stroke="#262626" stroke-dasharray="3,3" />`;
+    let mitadPausas = Math.round(maxPausas / 2);
 
-    // 1. Barras de fondo para el número de pausas (azul translúcido para no tapar las líneas)
+    let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%; overflow: visible;">
+      <!-- Líneas guía horizontales -->
+      <line x1="${padLeft}" y1="${padTop}" x2="${w - padRight}" y2="${padTop}" stroke="#262626" stroke-dasharray="3,3" />
+      <line x1="${padLeft}" y1="${padTop + altoUtil / 2}" x2="${w - padRight}" y2="${padTop + altoUtil / 2}" stroke="#262626" stroke-dasharray="3,3" />
+      <line x1="${padLeft}" y1="${padTop + altoUtil}" x2="${w - padRight}" y2="${padTop + altoUtil}" stroke="#333" />
+
+      <!-- EJE Y IZQUIERDO: % Enfoque (Amarillo) -->
+      <text x="${padLeft - 4}" y="${padTop + 3}" fill="#fbbf24" font-size="8" text-anchor="end">100%</text>
+      <text x="${padLeft - 4}" y="${padTop + altoUtil / 2 + 3}" fill="#fbbf24" font-size="8" text-anchor="end">50%</text>
+      <text x="${padLeft - 4}" y="${padTop + altoUtil}" fill="#fbbf24" font-size="8" text-anchor="end">0%</text>
+
+      <!-- EJE Y DERECHO: Nº Pausas (Azul) -->
+      <text x="${w - padRight + 4}" y="${padTop + 3}" fill="#38bdf8" font-size="8" text-anchor="start">${maxPausas}</text>
+      ${maxPausas > 1 ? `<text x="${w - padRight + 4}" y="${padTop + altoUtil / 2 + 3}" fill="#38bdf8" font-size="8" text-anchor="start">${mitadPausas}</text>` : ''}
+      <text x="${w - padRight + 4}" y="${padTop + altoUtil}" fill="#38bdf8" font-size="8" text-anchor="start">0</text>`;
+
+    // 1. Barras de fondo para el número de pausas
     barrasPausas.forEach(b => {
       if (b.h > 0) {
         svgHTML += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="rgba(56, 189, 248, 0.22)">
@@ -678,7 +693,7 @@
         <polyline fill="none" stroke="#4ade80" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round" points="${polyPausa}" />`;
     }
 
-    // 3. Puntos interactivos y etiquetas
+    // 3. Puntos interactivos y etiquetas de tiempo en Trabajo y Pausa
     let radioPunto = muchosDatos ? 2.2 : 3.2;
 
     puntosTrab.forEach((pt, idx) => {
@@ -687,7 +702,7 @@
       let mostrarFecha = !muchosDatos || idx === 0 || idx === datos.length - 1 || idx === Math.floor(datos.length / 2);
 
       if (mostrarFecha) {
-        svgHTML += `<text x="${pt.x}" y="${h - 4}" fill="#888" font-size="9" text-anchor="middle">${pt.fecha}</text>`;
+        svgHTML += `<text x="${pt.x}" y="${h - 4}" fill="#888" font-size="8.5" text-anchor="middle">${pt.fecha}</text>`;
       }
 
       svgHTML += `
@@ -700,11 +715,19 @@
         <circle cx="${pp.x}" cy="${pp.y}" r="${radioPunto}" fill="#141414" stroke="#4ade80" stroke-width="1.6">
           <title>${pp.fecha} — ${t.pausa}: ${formatear(pp.ms, true)}</title>
         </circle>`;
+
+      // Recupera los números encima de Trabajo y debajo de Pausa cuando no hay saturación de puntos
+      if (!muchosDatos) {
+        svgHTML += `
+          <text x="${pt.x}" y="${pt.y - 6}" fill="#e0e0e0" font-size="8" font-weight="bold" text-anchor="middle">${formatear(pt.ms, true).slice(0, 5)}</text>
+          <text x="${pp.x}" y="${pp.y + 11}" fill="#4ade80" font-size="7.5" text-anchor="middle">${formatear(pp.ms, true).slice(0, 5)}</text>`;
+      }
     });
 
     svgHTML += `</svg>`;
     contenedor.innerHTML = svgHTML;
   }
+
 
   let inicio = 0, acumuladoTramo = 0, intervalo = null;
   let totalA = 0, totalB = 0, numeroVuelta = 1;
