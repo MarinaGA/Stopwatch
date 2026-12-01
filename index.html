@@ -598,7 +598,7 @@
     return IDIOMAS[l] || IDIOMAS.es;
   }
 
-  function dibujarGraficoSemana(diasSemana) {
+    function dibujarGraficoSemana(diasSemana) {
     let contenedor = document.getElementById('grafico-barras-semana');
     if (!contenedor) return;
     contenedor.innerHTML = '';
@@ -608,32 +608,68 @@
       return;
     }
 
-    let maxTotal = Math.max(...diasSemana.map(d => d.trabajoMs + d.descansoMs), 1);
     let t = getLang();
+    let maxVal = Math.max(...diasSemana.map(d => Math.max(d.trabajoMs, d.descansoMs)), 1);
 
-    diasSemana.forEach(dia => {
-      let totalDia = dia.trabajoMs + dia.descansoMs;
-      let pctAlturaTotal = Math.max(8, Math.round((totalDia / maxTotal) * 100));
-      let pctTrab = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
-      let pctPausa = 100 - pctTrab;
+    // Dimensiones internas del lienzo SVG
+    let w = 500, h = 115;
+    let padX = 35, padTop = 18, padBot = 24;
+    let anchoUtil = w - padX * 2;
+    let altoUtil = h - padTop - padBot;
 
+    let puntosTrab = [];
+    let puntosPausa = [];
+
+    diasSemana.forEach((dia, i) => {
+      let x = diasSemana.length === 1 ? w / 2 : padX + (i / (diasSemana.length - 1)) * anchoUtil;
+      let yTrab = padTop + altoUtil - (dia.trabajoMs / maxVal) * altoUtil;
+      let yPausa = padTop + altoUtil - (dia.descansoMs / maxVal) * altoUtil;
       let fechaCorta = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(t.locale, { weekday: 'short', day: '2-digit' });
 
-      let col = document.createElement('div');
-      col.style.cssText = 'display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end;';
-      col.title = `${fechaCorta}: ${formatear(dia.trabajoMs, true)} (${pctTrab}%) / ${formatear(dia.descansoMs, true)}`;
-
-      col.innerHTML = `
-        <div style="font-size: 0.7em; color: #aaa; margin-bottom: 4px;">${pctTrab}%</div>
-        <div style="width: 24px; max-width: 80%; height: ${pctAlturaTotal}%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 4px 4px 0 0; overflow: hidden; background: #222;">
-          <div style="height: ${pctPausa}%; background: #28a745; width: 100%; transition: height 0.3s;"></div>
-          <div style="height: ${pctTrab}%; background: #d4d4d4; width: 100%; transition: height 0.3s;"></div>
-        </div>
-        <div style="font-size: 0.72em; color: #999; margin-top: 5px; text-transform: capitalize; white-space: nowrap;">${fechaCorta}</div>
-      `;
-      contenedor.appendChild(col);
+      puntosTrab.push({ x, y: yTrab, ms: dia.trabajoMs, fecha: fechaCorta });
+      puntosPausa.push({ x, y: yPausa, ms: dia.descansoMs, fecha: fechaCorta });
     });
+
+    let polyTrab = puntosTrab.map(p => `${p.x},${p.y}`).join(' ');
+    let polyPausa = puntosPausa.map(p => `${p.x},${p.y}`).join(' ');
+
+    // Líneas guía horizontales sutiles
+    let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%; overflow: visible;">
+      <line x1="${padX}" y1="${padTop}" x2="${w - padX}" y2="${padTop}" stroke="#262626" stroke-dasharray="3,3" />
+      <line x1="${padX}" y1="${padTop + altoUtil / 2}" x2="${w - padX}" y2="${padTop + altoUtil / 2}" stroke="#262626" stroke-dasharray="3,3" />`;
+
+    // Líneas conectoras (si hay más de 1 día)
+    if (diasSemana.length > 1) {
+      svgHTML += `
+        <polyline fill="none" stroke="#d4d4d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyTrab}" />
+        <polyline fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPausa}" />`;
+    }
+
+    // Puntos interactivos, etiquetas de tiempo y días abajo
+    puntosTrab.forEach((pt, idx) => {
+      let pp = puntosPausa.at(idx);
+      svgHTML += `
+        <!-- Etiqueta del día en eje X -->
+        <text x="${pt.x}" y="${h - 4}" fill="#999" font-size="10.5" text-anchor="middle" style="text-transform: capitalize;">${pt.fecha}</text>
+        
+        <!-- Punto y valor de Trabajo (Gris claro / Blanco) -->
+        <circle cx="${pt.x}" cy="${pt.y}" r="4" fill="#141414" stroke="#d4d4d4" stroke-width="2.2">
+          <title>${pt.fecha} — ${t.trabajo}: ${formatear(pt.ms, true)}</title>
+        </circle>
+        <text x="${pt.x}" y="${pt.y - 8}" fill="#e0e0e0" font-size="9.5" font-weight="bold" text-anchor="middle">${formatear(pt.ms, true).slice(0, 5)}</text>
+
+        <!-- Punto y valor de Pausa (Verde) -->
+        <circle cx="${pp.x}" cy="${pp.y}" r="4" fill="#141414" stroke="#4ade80" stroke-width="2.2">
+          <title>${pp.fecha} — ${t.pausa}: ${formatear(pp.ms, true)}</title>
+        </circle>
+        <text x="${pp.x}" y="${pp.y + 14}" fill="#4ade80" font-size="9" text-anchor="middle">${formatear(pp.ms, true).slice(0, 5)}</text>
+      `;
+    });
+
+    svgHTML += `</svg>`;
+    contenedor.innerHTML = svgHTML;
   }
+
 
 
     let inicio = 0, acumuladoTramo = 0, intervalo = null;
