@@ -206,8 +206,70 @@
       <div id="lbl-gen-extras" style="font-size: 0.78em; color: #999;">Bloque Máx. / Media Pausas</div>
       <div id="gen-extras" style="font-size: 1.05em; font-weight: bold; color: #e0e0e0; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00 <span style="color: #4ade80;">• 0/día</span></div>
     </div>
-  </div> <!-- FIN COLUMNA DERECHA -->
+    <!-- PANEL DE ESTADÍSTICAS GENERALES -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 6px; margin-bottom: 10px; gap: 6px;">
+      <h3 style="margin: 0; font-size: 1.05em; color: #f0f0f0;">🌍 General</h3>
+      <select id="filtro-general" onchange="cambiarFiltroGeneral()" style="background: #2c2c2c; color: white; border: 1px solid #555; padding: 4px 8px; border-radius: 6px; font-size: 0.82em; cursor: pointer;">
+        <option value="todo">Todo el historial</option>
+        <option value="1w">Última semana</option>
+        <option value="2w">Últimas 2 semanas</option>
+        <option value="1m">Último mes</option>
+        <option value="3m">Últimos 3 meses</option>
+        <option value="6m">Últimos 6 meses</option>
+        <option value="1y">Último año</option>
+        <option value="custom">Rango de fechas...</option>
+      </select>
+    </div>
 
+    <!-- Rango de fechas personalizado (oculto por defecto) -->
+    <div id="rango-general-custom" style="display: none; background: #141414; padding: 10px; border-radius: 8px; border: 1px solid #333; margin-bottom: 10px;">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div>
+          <label style="display: block; font-size: 0.75em; color: #aaa; margin-bottom: 2px;">Desde</label>
+          <input type="date" id="gen-fecha-inicio" onchange="renderizarStatsGenerales()" style="width: 100%; padding: 5px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; font-size: 0.85em; box-sizing: border-box;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.75em; color: #aaa; margin-bottom: 2px;">Hasta</label>
+          <input type="date" id="gen-fecha-fin" onchange="renderizarStatsGenerales()" style="width: 100%; padding: 5px; border-radius: 5px; border: 1px solid #444; background: #222; color: white; font-size: 0.85em; box-sizing: border-box;">
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
+      <div id="lbl-gen-enfoque" style="font-size: 0.78em; color: #999;">Enfoque Global</div>
+      <div id="gen-ratio" style="font-size: 1.25em; font-weight: bold; color: #fff; margin: 2px 0;">0% Trabajo</div>
+      <div style="width: 100%; height: 5px; background: #163822; border-radius: 3px; overflow: hidden; margin-top: 4px;">
+        <div id="gen-barra-ratio" style="width: 0%; height: 100%; background: #d4d4d4; transition: width 0.3s;"></div>
+      </div>
+    </div>
+
+    <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
+      <div id="lbl-gen-totales" style="font-size: 0.78em; color: #999;">Total Trabajo / Pausa</div>
+      <div id="gen-totales" style="font-size: 1.05em; font-weight: bold; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00 <span style="color: #4ade80; font-size: 0.9em;">/ 00:00:00</span></div>
+    </div>
+
+    <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a; margin-bottom: 8px;">
+      <div id="lbl-gen-media" style="font-size: 0.78em; color: #999;">Media Trabajo / Día</div>
+      <div id="gen-media" style="font-size: 1.15em; font-weight: bold; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00</div>
+      <div id="gen-dias" style="font-size: 0.75em; color: #777;">0 días activos</div>
+    </div>
+
+    <div style="background: #141414; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2a2a;">
+      <div id="lbl-gen-extras" style="font-size: 0.78em; color: #999;">Bloque Máx. / Media Pausas</div>
+        <div id="gen-extras" style="font-size: 1.05em; font-weight: bold; color: #e0e0e0; margin-top: 2px; font-variant-numeric: tabular-nums;">00:00:00 <span style="color: #4ade80;">• 0/día</span></div>
+        </div>
+ <!-- GRÁFICO EVOLUCIÓN GENERAL -->
+    <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 12px; margin-top: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.76em; color: #999;">
+        <span id="lbl-grafico-titulo">📈 Evolución</span>
+        <div style="display: flex; gap: 8px;">
+          <span><span style="display: inline-block; width: 7px; height: 7px; background: #d4d4d4; border-radius: 2px; margin-right: 3px;"></span><span id="lbl-leyenda-trab">Trabajo</span></span>
+          <span><span style="display: inline-block; width: 7px; height: 7px; background: #4ade80; border-radius: 2px; margin-right: 3px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
+        </div>
+      </div>
+      <div id="grafico-general" style="height: 115px; width: 100%;"></div>
+    </div>
+   </div> <!-- FIN COLUMNA DERECHA -->
 </div> <!-- FIN LAYOUT PRINCIPAL -->
 
 <div id="panel-semanal">
@@ -264,18 +326,6 @@
       <div style="font-size: 0.8em; color: #999;">Media Pausas / Día</div>
       <div id="stat-pausas" style="font-size: 1.2em; font-weight: bold; color: #4ade80; margin-top: 2px;">0</div>
     </div>
-  </div>
-
-  <!-- GRÁFICO VISUAL SEMANAL -->
-  <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82em; color: #999;">
-      <span id="lbl-grafico-titulo">📈 Evolución Diaria (Trabajo vs. Pausa)</span>
-      <div style="display: flex; gap: 10px;">
-        <span><span style="display: inline-block; width: 8px; height: 8px; background: #d4d4d4; border-radius: 2px; margin-right: 4px;"></span><span id="lbl-leyenda-trab">Trabajo</span></span>
-        <span><span style="display: inline-block; width: 8px; height: 8px; background: #28a745; border-radius: 2px; margin-right: 4px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
-      </div>
-    </div>
-    <div id="grafico-barras-semana" style="display: flex; align-items: flex-end; justify-content: space-around; height: 130px; gap: 8px; padding-top: 15px; border-bottom: 1px solid #333;"></div>
   </div>
 
     <table>
@@ -598,33 +648,37 @@
     return IDIOMAS[l] || IDIOMAS.es;
   }
 
-    function dibujarGraficoSemana(diasSemana) {
-    let contenedor = document.getElementById('grafico-barras-semana');
+      function dibujarGraficoGeneral(diasFiltrados) {
+    let contenedor = document.getElementById('grafico-general');
     if (!contenedor) return;
     contenedor.innerHTML = '';
 
-    if (diasSemana.length === 0) {
-      contenedor.innerHTML = `<div style="color: #666; font-size: 0.85em; margin: auto;">—</div>`;
+    // Ordenar cronológicamente de más antiguo a más reciente
+    let datos = [...diasFiltrados].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
+
+    if (datos.length === 0) {
+      contenedor.innerHTML = `<div style="color: #666; font-size: 0.85em; text-align: center; padding-top: 40px;">—</div>`;
       return;
     }
 
     let t = getLang();
-    let maxVal = Math.max(...diasSemana.map(d => Math.max(d.trabajoMs, d.descansoMs)), 1);
+    let maxVal = Math.max(...datos.map(d => Math.max(d.trabajoMs, d.descansoMs)), 1);
+    let muchosDatos = datos.length > 10;
 
-    // Dimensiones internas del lienzo SVG
-    let w = 500, h = 115;
-    let padX = 35, padTop = 18, padBot = 24;
+    let w = 280, h = 115;
+    let padX = muchosDatos ? 12 : 24;
+    let padTop = 16, padBot = 20;
     let anchoUtil = w - padX * 2;
     let altoUtil = h - padTop - padBot;
 
     let puntosTrab = [];
     let puntosPausa = [];
 
-    diasSemana.forEach((dia, i) => {
-      let x = diasSemana.length === 1 ? w / 2 : padX + (i / (diasSemana.length - 1)) * anchoUtil;
+    datos.forEach((dia, i) => {
+      let x = datos.length === 1 ? w / 2 : padX + (i / (datos.length - 1)) * anchoUtil;
       let yTrab = padTop + altoUtil - (dia.trabajoMs / maxVal) * altoUtil;
       let yPausa = padTop + altoUtil - (dia.descansoMs / maxVal) * altoUtil;
-      let fechaCorta = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(t.locale, { weekday: 'short', day: '2-digit' });
+      let fechaCorta = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(t.locale, { day: '2-digit', month: '2-digit' });
 
       puntosTrab.push({ x, y: yTrab, ms: dia.trabajoMs, fecha: fechaCorta });
       puntosPausa.push({ x, y: yPausa, ms: dia.descansoMs, fecha: fechaCorta });
@@ -633,42 +687,45 @@
     let polyTrab = puntosTrab.map(p => `${p.x},${p.y}`).join(' ');
     let polyPausa = puntosPausa.map(p => `${p.x},${p.y}`).join(' ');
 
-    // Líneas guía horizontales sutiles
     let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%; overflow: visible;">
       <line x1="${padX}" y1="${padTop}" x2="${w - padX}" y2="${padTop}" stroke="#262626" stroke-dasharray="3,3" />
       <line x1="${padX}" y1="${padTop + altoUtil / 2}" x2="${w - padX}" y2="${padTop + altoUtil / 2}" stroke="#262626" stroke-dasharray="3,3" />`;
 
-    // Líneas conectoras (si hay más de 1 día)
-    if (diasSemana.length > 1) {
+    if (datos.length > 1) {
       svgHTML += `
-        <polyline fill="none" stroke="#d4d4d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyTrab}" />
-        <polyline fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPausa}" />`;
+        <polyline fill="none" stroke="#d4d4d4" stroke-width="${muchosDatos ? '1.8' : '2.2'}" stroke-linecap="round" stroke-linejoin="round" points="${polyTrab}" />
+        <polyline fill="none" stroke="#4ade80" stroke-width="${muchosDatos ? '1.8' : '2.2'}" stroke-linecap="round" stroke-linejoin="round" points="${polyPausa}" />`;
     }
 
-    // Puntos interactivos, etiquetas de tiempo y días abajo
+    let radioPunto = muchosDatos ? 2.5 : 3.5;
+
     puntosTrab.forEach((pt, idx) => {
-      let pp = puntosPausa.at(idx);
+      let pp = puntosPausa[idx];
+      let mostrarFecha = !muchosDatos || idx === 0 || idx === datos.length - 1 || idx === Math.floor(datos.length / 2);
+
+      if (mostrarFecha) {
+        svgHTML += `<text x="${pt.x}" y="${h - 4}" fill="#888" font-size="9" text-anchor="middle">${pt.fecha}</text>`;
+      }
+
       svgHTML += `
-        <!-- Etiqueta del día en eje X -->
-        <text x="${pt.x}" y="${h - 4}" fill="#999" font-size="10.5" text-anchor="middle" style="text-transform: capitalize;">${pt.fecha}</text>
-        
-        <!-- Punto y valor de Trabajo (Gris claro / Blanco) -->
-        <circle cx="${pt.x}" cy="${pt.y}" r="4" fill="#141414" stroke="#d4d4d4" stroke-width="2.2">
+        <circle cx="${pt.x}" cy="${pt.y}" r="${radioPunto}" fill="#141414" stroke="#d4d4d4" stroke-width="1.8">
           <title>${pt.fecha} — ${t.trabajo}: ${formatear(pt.ms, true)}</title>
         </circle>
-        <text x="${pt.x}" y="${pt.y - 8}" fill="#e0e0e0" font-size="9.5" font-weight="bold" text-anchor="middle">${formatear(pt.ms, true).slice(0, 5)}</text>
-
-        <!-- Punto y valor de Pausa (Verde) -->
-        <circle cx="${pp.x}" cy="${pp.y}" r="4" fill="#141414" stroke="#4ade80" stroke-width="2.2">
+        <circle cx="${pp.x}" cy="${pp.y}" r="${radioPunto}" fill="#141414" stroke="#4ade80" stroke-width="1.8">
           <title>${pp.fecha} — ${t.pausa}: ${formatear(pp.ms, true)}</title>
-        </circle>
-        <text x="${pp.x}" y="${pp.y + 14}" fill="#4ade80" font-size="9" text-anchor="middle">${formatear(pp.ms, true).slice(0, 5)}</text>
-      `;
+        </circle>`;
+
+      if (!muchosDatos) {
+        svgHTML += `
+          <text x="${pt.x}" y="${pt.y - 7}" fill="#e0e0e0" font-size="8.5" font-weight="bold" text-anchor="middle">${formatear(pt.ms, true).slice(0, 5)}</text>
+          <text x="${pp.x}" y="${pp.y + 12}" fill="#4ade80" font-size="8" text-anchor="middle">${formatear(pp.ms, true).slice(0, 5)}</text>`;
+      }
     });
 
     svgHTML += `</svg>`;
     contenedor.innerHTML = svgHTML;
   }
+
 
 
 
@@ -1352,7 +1409,6 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
     let semanaElegida = document.getElementById('selector-semana').value;
     let diasSemana = historial.filter(d => obtenerLunesDeSemana(d.fechaISO) === semanaElegida);
-    dibujarGraficoSemana(diasSemana);
     let tbody = document.getElementById('tabla-semana-body');
     tbody.innerHTML = '';
     let sumA = 0, sumB = 0, maxBloqueSemana = 0, totalPausas = 0;
@@ -1496,6 +1552,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     document.getElementById('gen-media').innerText = formatear(mediaDia, true);
     document.getElementById('gen-dias').innerText = `${filtrados.length} ${filtrados.length === 1 ? getLang().diaActivo : getLang().diasActivos}`;
     document.getElementById('gen-extras').innerHTML = `${formatear(maxBloque, true)} <span style="color: #4ade80;">• ${mediaPausas} ${getLang().porDia}</span>`;
+    dibujarGraficoGeneral(filtrados);
   }
 
   function inicializarPanelGeneral() {
