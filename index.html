@@ -427,7 +427,11 @@
       faltaTrabajo: '⏳ Falta trabajo:',
       margenPausa: '✅ Margen pausa:',
       ignorada: '(ignorada)',
-      estaSemana: 'Esta semana'
+      estaSemana: 'Esta semana',
+      diaActivo: 'día activo',
+      diasActivos: 'días activos',
+      porDia: '/ día'
+
     },
     en: {
       locale: 'en-US',
@@ -478,6 +482,10 @@
       margenPausa: '✅ Break buffer:',
       ignorada: '(ignored)',
       estaSemana: 'This week'
+      diaActivo: 'active day',
+      diasActivos: 'active days',
+      porDia: '/ day'
+
     },
     pt: {
       locale: 'pt-PT',
@@ -527,7 +535,10 @@
       faltaTrabajo: '⏳ Falta trabalho:',
       margenPausa: '✅ Margem pausa:',
       ignorada: '(ignorada)',
-      estaSemana: 'Esta semana'
+      estaSemana: 'Esta semana',
+      diaActivo: 'dia ativo',
+      diasActivos: 'dias ativos',
+      porDia: '/ dia'
     },
     fr: {
       locale: 'fr-FR',
@@ -577,7 +588,10 @@
       faltaTrabajo: '⏳ Travail requis :',
       margenPausa: '✅ Marge pause :',
       ignorada: '(ignorée)',
-      estaSemana: 'Cette semaine'
+      estaSemana: 'Cette semaine',
+      diaActivo: 'jour actif',
+      diasActivos: 'jours actifs',
+      porDia: '/ jour'
     }
   };
 
@@ -1157,7 +1171,7 @@
     let domingo = new Date(lunes);
     domingo.setDate(lunes.getDate() + 6);
     let opc = { day: '2-digit', month: 'short' };
-    return `Sem. ${lunes.toLocaleDateString('es-ES', opc)} - ${domingo.toLocaleDateString('es-ES', opc)}`;
+    return `Sem. ${lunes.toLocaleDateString(getLang().locale, opc)} - ${domingo.toLocaleDateString(getLang().locale, opc)}`;
   }
 
   function guardarRegistroEnHistorial(fechaISO, trabajoMs, descansoMs, maxBloqueMs = 0, numPausas = 0, sumarSiExiste = true) {
@@ -1293,7 +1307,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     semanasOrd.forEach(lunesISO => {
       let opt = document.createElement('option');
       opt.value = lunesISO;
-      opt.innerText = (lunesISO === hoyLunes) ? `Esta semana (${formatearRangoSemana(lunesISO).replace('Sem. ', '')})` : formatearRangoSemana(lunesISO);
+      opt.innerText = (lunesISO === hoyLunes) ? `${getLang().estaSemana} (${formatearRangoSemana(lunesISO).replace('Sem. ', '')})` : formatearRangoSemana(lunesISO);
       select.appendChild(opt);
     });
     if (semanasOrd.includes(valorPrevio)) select.value = valorPrevio;
@@ -1317,7 +1331,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
 
       let totalDia = dia.trabajoMs + dia.descansoMs;
       let pctDia = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
-      let fechaBonita = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: '2-digit' });
+      let fechaBonita = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(getLang().locale, { weekday: 'short', day: '2-digit', month: '2-digit' });
 
       let tr = document.createElement('tr');
       tr.style.borderBottom = '1px solid #2e2e2e';
@@ -1343,9 +1357,9 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     document.getElementById('stat-ratio').innerText = `${ratioGlobal}% ${getLang().trabajo}`;
     document.getElementById('barra-ratio').style.width = `${ratioGlobal}%`;
     document.getElementById('stat-media').innerText = formatear(mediaDiaria, true);
-    document.getElementById('stat-dias-activos').innerText = `${diasSemana.length} ${diasSemana.length === 1 ? 'día activo' : 'días activos'}`;
+    document.getElementById('stat-dias-activos').innerText = `${diasSemana.length} ${diasSemana.length === 1 ? getLang().diaActivo : getLang().diasActivos}`;
     document.getElementById('stat-max-bloque').innerText = formatear(maxBloqueSemana, true);
-    document.getElementById('stat-pausas').innerText = `${mediaPausas} / día`;
+    document.getElementById('stat-pausas').innerText = `${mediaPausas} ${getLang().porDia}`;
     if (typeof renderizarStatsGenerales === 'function') renderizarStatsGenerales();
   }
 
@@ -1446,8 +1460,8 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     document.getElementById('gen-barra-ratio').style.width = `${pctGen}%`;
     document.getElementById('gen-totales').innerHTML = `${formatear(sumA, true)} <span style="color: #4ade80; font-size: 0.9em;">/ ${formatear(sumB, true)}</span>`;
     document.getElementById('gen-media').innerText = formatear(mediaDia, true);
-    document.getElementById('gen-dias').innerText = `${filtrados.length} ${filtrados.length === 1 ? 'día activo' : 'días activos'}`;
-    document.getElementById('gen-extras').innerHTML = `${formatear(maxBloque, true)} <span style="color: #4ade80;">• ${mediaPausas}/día</span>`;
+    document.getElementById('gen-dias').innerText = `${filtrados.length} ${filtrados.length === 1 ? getLang().diaActivo : getLang().diasActivos}`;
+    document.getElementById('gen-extras').innerHTML = `${formatear(maxBloque, true)} <span style="color: #4ade80;">• ${mediaPausas} ${getLang().porDia}</span>`;
   }
 
   function inicializarPanelGeneral() {
