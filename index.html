@@ -318,70 +318,107 @@
 </div>
 
 <!-- VENTANA EMERGENTE (MODAL) DE GUÍA -->
+
+<!-- VENTANA EMERGENTE (MODAL) DE GUÍA -->
 <div id="modal-guia" onclick="if(event.target === this) cerrarGuia()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
-  <div style="background: #1e1e1e; border: 1px solid #444; border-radius: 14px; max-width: 540px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 24px; text-align: left; color: #e0e0e0; box-shadow: 0 10px 30px rgba(0,0,0,0.7);">
-    
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 16px;">
+  <div style="background: #1e1e1e; border: 1px solid #444; border-radius: 14px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 24px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.7);">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 16px; gap: 8px;">
       <h2 id="guia-titulo" style="margin: 0; font-size: 1.25em; color: #fff;">⏱️ Guía de FocusTimer</h2>
-      <div style="display: flex; gap: 8px; align-items: center;">
-        <button onclick="cambiarIdiomaGuia('es')" id="btn-lang-es" style="background: #28a745; color: white; padding: 4px 10px; font-size: 0.8em;">ES</button>
-        <button onclick="cambiarIdiomaGuia('en')" id="btn-lang-en" style="background: #333; color: #ccc; padding: 4px 10px; font-size: 0.8em;">EN</button>
-        <button onclick="cerrarGuia()" style="background: transparent; color: #999; font-size: 1.3em; padding: 0 6px;">✕</button>
+      <div style="display: flex; gap: 5px; align-items: center;">
+        <button onclick="cambiarIdiomaGuia('es')" id="btn-guia-es" style="background: #4ade80; color: #111; padding: 4px 8px; font-size: 0.78em; border-radius: 6px; font-weight: bold;">ES</button>
+        <button onclick="cambiarIdiomaGuia('en')" id="btn-guia-en" style="background: #333; color: #ccc; padding: 4px 8px; font-size: 0.78em; border-radius: 6px; font-weight: bold;">EN</button>
+        <button onclick="cambiarIdiomaGuia('pt')" id="btn-guia-pt" style="background: #333; color: #ccc; padding: 4px 8px; font-size: 0.78em; border-radius: 6px; font-weight: bold;">PT</button>
+        <button onclick="cambiarIdiomaGuia('fr')" id="btn-guia-fr" style="background: #333; color: #ccc; padding: 4px 8px; font-size: 0.78em; border-radius: 6px; font-weight: bold;">FR</button>
+        <button onclick="cerrarGuia()" style="background: transparent; color: #aaa; padding: 4px 8px; font-size: 1.1em;">✕</button>
       </div>
     </div>
 
-    <!-- CONTENIDO EN ESPAÑOL -->
-    <div id="guia-contenido-es" style="font-size: 0.92em; line-height: 1.55;">
-      <h4 style="color: #4ade80; margin: 12px 0 6px 0;">🎯 Controles y Atajos</h4>
-      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Barra Espaciadora:</b> Inicia el cronómetro o alterna al instante entre <b>Trabajo</b> y <b>Pausa</b>.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Tecla Enter:</b> Pausa o reanuda el tramo actual.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>🪟 Mini Ventana:</b> Abre un contador flotante siempre visible encima de otras ventanas (disponible en Chrome y Edge).</li>
+    <!-- ESPAÑOL -->
+    <div id="guia-contenido-es" style="font-size: 0.92em; line-height: 1.55; color: #ddd;">
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Controles y Racha</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>Espacio / Enter:</b> Alterna Trabajo/Pausa con <code>Espacio</code> y pausa/reanuda con <code>Enter</code>.</li>
+        <li><b>Racha continua:</b> Las pausas cortas ignoradas mantienen sumados los bloques de trabajo anteriores en el reloj principal.</li>
+        <li><b>🪟 Mini Ventana:</b> Abre un contador flotante siempre visible sobre otras apps (Chrome y Edge).</li>
       </ul>
-
-      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">💾 Guardado y Excel</h4>
-      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Autoguardado:</b> Tus tiempos se guardan solos en este navegador aunque cierres la pestaña.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>💾 Cerrar Día:</b> Guarda el resumen de hoy en las estadísticas semanales y deja el contador a cero para mañana.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Excel (.csv):</b> Descarga tu jornada o carga un archivo previo para seguir sumando tiempo.</li>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Guardado y CSV</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>💾 Cerrar Día:</b> Guarda los totales de hoy en el historial semanal y deja el reloj a cero.</li>
+        <li><b>Exportar / Importar CSV:</b> Descarga tu jornada o carga un CSV previo (al editarlo, basta con cambiar la columna <i>Tiempo</i>).</li>
       </ul>
-
-      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">📊 Estadísticas y Copias</h4>
-      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>📂 Importar CSVs:</b> Selecciona varios archivos diarios a la vez y se ordenarán automáticamente en su semana.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>🛡️ Copia (.json):</b> Exporta o restaura todo tu historial completo para moverlo a otro navegador o dispositivo.</li>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Gráficas y Copias</h4>
+      <ul style="margin: 0; padding-left: 18px;">
+        <li><b>Gráfica ampliable (🪟):</b> Visualiza horas, % de enfoque, total diario (<code>*</code>) y pausas en pantalla completa.</li>
+        <li><b>🛡️ Copia (.json):</b> Exporta o restaura toda tu base de datos local en un solo archivo.</li>
       </ul>
     </div>
 
-    <!-- CONTENIDO EN INGLÉS -->
-    <div id="guia-contenido-en" style="display: none; font-size: 0.92em; line-height: 1.55;">
-      <h4 style="color: #4ade80; margin: 12px 0 6px 0;">🎯 Controls & Shortcuts</h4>
-      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Spacebar:</b> Starts the timer or toggles immediately between <b>Work</b> and <b>Break</b>.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Enter Key:</b> Pauses or resumes the current interval.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>🪟 Mini Window:</b> Opens an always-on-top floating timer over other apps (Chrome & Edge).</li>
+    <!-- ENGLISH -->
+    <div id="guia-contenido-en" style="display: none; font-size: 0.92em; line-height: 1.55; color: #ddd;">
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Controls & Streak</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>Space / Enter:</b> Toggle Work/Break with <code>Spacebar</code> and pause/resume with <code>Enter</code>.</li>
+        <li><b>Focus streak:</b> Short ignored breaks keep preceding work blocks summed up on the main timer.</li>
+        <li><b>🪟 Mini Window:</b> Pops out an always-on-top floating timer over other apps (Chrome & Edge).</li>
       </ul>
-
-      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">💾 Auto-Save & Excel</h4>
-      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Auto-Save:</b> Your progress is stored privately in your browser even if you close the tab.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>💾 Close Day:</b> Archives today's totals into your weekly stats and resets the daily timer.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>Excel (.csv):</b> Export daily splits or upload a previous CSV to resume tracking.</li>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Auto-Save & CSV</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>💾 Close Day:</b> Archives today's totals into your weekly history and resets the timer.</li>
+        <li><b>Export / Import CSV:</b> Download daily splits or load a previous CSV (when editing, just update the <i>Time</i> column).</li>
       </ul>
-
-      <h4 style="color: #4ade80; margin: 16px 0 6px 0;">📊 Analytics & Backups</h4>
-      <ul style="background: transparent; border: none; box-shadow: none; margin: 0; padding-left: 18px; list-style: disc;">
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>📂 Import CSVs:</b> Bulk-select multiple daily files to automatically populate past weeks.</li>
-        <li style="padding: 4px 0; border: none; display: list-item;"><b>🛡️ Backup (.json):</b> Export or restore your entire database across different browsers or devices.</li>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Charts & Backups</h4>
+      <ul style="margin: 0; padding-left: 18px;">
+        <li><b>Expandable chart (🪟):</b> View hours, focus %, combined totals (<code>*</code>) and breaks in full screen.</li>
+        <li><b>🛡️ Backup (.json):</b> Export or restore your entire local database in a single file.</li>
       </ul>
     </div>
-    
+
+    <!-- PORTUGUÊS -->
+    <div id="guia-contenido-pt" style="display: none; font-size: 0.92em; line-height: 1.55; color: #ddd;">
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Controlos e Sequência</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>Espaço / Enter:</b> Alterne Trabalho/Pausa com <code>Espaço</code> e pause/retome com <code>Enter</code>.</li>
+        <li><b>Sequência contínua:</b> Pausas curtas ignoradas mantêm os blocos de trabalho anteriores somados no relógio principal.</li>
+        <li><b>🪟 Mini Janela:</b> Abre um temporizador flutuante sempre visível sobre outras apps (Chrome e Edge).</li>
+      </ul>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Gravação e CSV</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>💾 Fechar Dia:</b> Guarda os totais de hoje no histórico semanal e limpa o cronómetro.</li>
+        <li><b>Exportar / Importar CSV:</b> Descarregue a jornada ou carregue um CSV anterior (ao editar, altere apenas a coluna <i>Tempo</i>).</li>
+      </ul>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Gráficos e Cópias</h4>
+      <ul style="margin: 0; padding-left: 18px;">
+        <li><b>Gráfico ampliável (🪟):</b> Veja horas, % de foco, total diário (<code>*</code>) e pausas em ecrã inteiro.</li>
+        <li><b>🛡️ Cópia (.json):</b> Exporte ou restaure toda a sua base de dados local num único ficheiro.</li>
+      </ul>
+    </div>
+
+    <!-- FRANÇAIS -->
+    <div id="guia-contenido-fr" style="display: none; font-size: 0.92em; line-height: 1.55; color: #ddd;">
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">🎯 Contrôles et Série</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>Espace / Entrée :</b> Basculez Travail/Pause avec <code>Espace</code> et pausez/reprenez avec <code>Entrée</code>.</li>
+        <li><b>Série continue :</b> Les courtes pauses ignorées conservent la somme des blocs de travail précédents sur le grand compteur.</li>
+        <li><b>🪟 Mini Fenêtre :</b> Ouvre un minuteur flottant toujours au premier plan (Chrome et Edge).</li>
+      </ul>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">💾 Sauvegarde et CSV</h4>
+      <ul style="margin: 0 0 14px 0; padding-left: 18px;">
+        <li><b>💾 Clôturer Jour :</b> Archive les totaux d'aujourd'hui dans le bilan hebdomadaire et remet à zéro.</li>
+        <li><b>Exporter / Importer CSV :</b> Téléchargez votre journée ou chargez un CSV (pour modifier, changez juste la colonne <i>Temps</i>).</li>
+      </ul>
+      <h4 style="color: #4ade80; margin: 0 0 6px 0;">📊 Graphiques et Sauvegardes</h4>
+      <ul style="margin: 0; padding-left: 18px;">
+        <li><b>Graphique agrandissable (🪟) :</b> Affichez heures, % de focus, total quotidien (<code>*</code>) et pauses en plein écran.</li>
+        <li><b>🛡️ Sauvegarde (.json) :</b> Exportez ou restaurez toute votre base locale en un seul fichier.</li>
+      </ul>
+    </div>
+
     <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #333; text-align: center;">
-      <a href="info.html" target="_blank" style="display: inline-block; background: #2b579a; color: white; text-decoration: none; padding: 9px 18px; border-radius: 8px; font-weight: bold; font-size: 0.9em;">📖 Ver Guía Completa / Full Docs ↗</a>
+      <a href="info.html" id="btn-docs-completas" target="_blank" style="display: inline-block; background: #2b579a; color: white; text-decoration: none; padding: 9px 18px; border-radius: 8px; font-weight: bold; font-size: 0.9em;">📖 Ver Guía Completa ↗</a>
     </div>
-
   </div>
 </div>
+
 
 
 <script>
@@ -2016,6 +2053,8 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
   });
 
   function abrirGuia() {
+    let langActual = document.getElementById('selector-idioma')?.value || 'es';
+    cambiarIdiomaGuia(langActual);
     document.getElementById('modal-guia').style.display = 'flex';
   }
 
@@ -2024,15 +2063,29 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
   }
 
   function cambiarIdiomaGuia(lang) {
-    let es = (lang === 'es');
-    document.getElementById('guia-contenido-es').style.display = es ? 'block' : 'none';
-    document.getElementById('guia-contenido-en').style.display = es ? 'none' : 'block';
-    document.getElementById('guia-titulo').innerText = es ? '⏱️ Guía de FocusTimer' : '⏱️ FocusTimer Guide';
-    document.getElementById('btn-lang-es').style.background = es ? '#28a745' : '#333';
-    document.getElementById('btn-lang-es').style.color = es ? 'white' : '#ccc';
-    document.getElementById('btn-lang-en').style.background = !es ? '#28a745' : '#333';
-    document.getElementById('btn-lang-en').style.color = !es ? 'white' : '#ccc';
+    const titulosGuia = {
+      es: { t: '⏱️ Guía de FocusTimer', btn: '📖 Ver Guía Completa ↗' },
+      en: { t: '⏱️ FocusTimer Guide', btn: '📖 View Full Documentation ↗' },
+      pt: { t: '⏱️ Guia do FocusTimer', btn: '📖 Ver Guia Completo ↗' },
+      fr: { t: '⏱️ Guide de FocusTimer', btn: '📖 Voir la Documentation Complète ↗' }
+    };
+
+    ['es', 'en', 'pt', 'fr'].forEach(l => {
+      let div = document.getElementById('guia-contenido-' + l);
+      let btn = document.getElementById('btn-guia-' + l);
+      if (div) div.style.display = (l === lang) ? 'block' : 'none';
+      if (btn) {
+        btn.style.background = (l === lang) ? '#4ade80' : '#333';
+        btn.style.color = (l === lang) ? '#111' : '#ccc';
+      }
+    });
+
+    let info = titulosGuia[lang] || titulosGuia.es;
+    document.getElementById('guia-titulo').innerText = info.t;
+    let btnDocs = document.getElementById('btn-docs-completas');
+    if (btnDocs) btnDocs.innerText = info.btn;
   }
+
 
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') cerrarGuia();
