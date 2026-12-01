@@ -1036,25 +1036,6 @@
   }
 
 
-  function agregarFilaHistorial(num, categoria, tiempoTexto) {
-    let esTrabajo = (categoria === 'Trabajo');
-    let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
-    let reg = registros.find(r => r.numero === num);
-    let ms = reg ? Math.round(parseFloat(reg.segundos) * 1000) : 0;
-    let ignorada = (!esTrabajo && minMinutos > 0 && ms <= minMinutos * 60000);
-
-    let li = document.createElement('li');
-    li.style.opacity = ignorada ? '0.5' : '1';
-    li.innerHTML = `
-      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${categoria} ${ignorada ? '<small style="color:#888;">(ignorada)</small>' : ''}</span>
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <span>${tiempoTexto}</span>
-        <button onclick="eliminarRegistro(${num})" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em; border: none; cursor: pointer;" title="Eliminar este tramo">✕</button>
-      </div>
-    `;
-    document.getElementById('historial').prepend(li);
-  }
-
 
     function eliminarRegistro(num) {
     let idx = registros.findIndex(r => r.numero === num);
