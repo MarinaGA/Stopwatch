@@ -59,6 +59,17 @@
 </head>
 <body>
 
+  <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px;">
+  <select id="selector-idioma" onchange="cambiarIdiomaApp()" style="background: #222; color: #ddd; border: 1px solid #444; padding: 5px 10px; font-size: 0.85em; border-radius: 20px; cursor: pointer;">
+    <option value="es">🇪🇸 Español</option>
+    <option value="en">🇬🇧 English</option>
+    <option value="pt">🇵🇹 Português</option>
+    <option value="fr">🇫🇷 Français</option>
+  </select>
+  <button onclick="abrirGuia()" id="btn-guia-top" style="background: #222; color: #bbb; border: 1px solid #444; padding: 6px 12px; font-size: 0.85em; border-radius: 20px;">❓ Guía</button>
+</div>
+
+
   <div style="text-align: right; margin-bottom: 5px;">
   <button onclick="abrirGuia()" style="background: #222; color: #bbb; border: 1px solid #444; padding: 6px 12px; font-size: 0.85em; border-radius: 20px;">❓ Guía / Help</button>
 </div>
@@ -261,6 +272,18 @@
     </div>
   </div>
 
+  <!-- GRÁFICO VISUAL SEMANAL -->
+  <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82em; color: #999;">
+      <span id="lbl-grafico-titulo">📈 Evolución Diaria (Trabajo vs. Pausa)</span>
+      <div style="display: flex; gap: 10px;">
+        <span><span style="display: inline-block; width: 8px; height: 8px; background: #d4d4d4; border-radius: 2px; margin-right: 4px;"></span><span id="lbl-leyenda-trab">Trabajo</span></span>
+        <span><span style="display: inline-block; width: 8px; height: 8px; background: #28a745; border-radius: 2px; margin-right: 4px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
+      </div>
+    </div>
+    <div id="grafico-barras-semana" style="display: flex; align-items: flex-end; justify-content: space-around; height: 130px; gap: 8px; padding-top: 15px; border-bottom: 1px solid #333;"></div>
+  </div>
+
     <table>
     <thead>
       <tr>
@@ -360,6 +383,253 @@
 
 
 <script>
+
+  const IDIOMAS = {
+    es: {
+      locale: 'es-ES',
+      guiaBtn: '❓ Guía',
+      midiendoTrab: 'Midiendo: Trabajo',
+      midiendoPausa: 'Midiendo: Pausa',
+      trabajo: 'Trabajo',
+      pausa: 'Pausa',
+      cambiar: 'Cambiar (Espacio)',
+      reiniciar: 'Reiniciar',
+      mini: '🪟 Mini',
+      ayudaTeclado: '<b>Espacio:</b> Alternar Trabajo / Pausa &nbsp;|&nbsp; <b>Enter:</b> Pausar / Reanudar',
+      cerrarDia: '💾 Cerrar Día',
+      exportarCsv: '📥 Exportar CSV',
+      importarCsv: '📤 Importar CSV',
+      statsHoy: '⚡ Estadísticas de Hoy',
+      enfoqueHoy: 'Enfoque Hoy',
+      objEnfoque: 'Objetivo Enfoque (%)',
+      ignorarPausas: 'Ignorar pausas ≤',
+      maxIgnoradas: 'Máx. ignoradas',
+      general: '🌍 General',
+      todoHistorial: 'Todo el historial',
+      ultimaSem: 'Última semana',
+      ultimas2Sem: 'Últimas 2 semanas',
+      ultimoMes: 'Último mes',
+      ultimos3Mes: 'Últimos 3 meses',
+      ultimos6Mes: 'Últimos 6 meses',
+      ultimoAno: 'Último año',
+      rangoFechas: 'Rango de fechas...',
+      enfoqueGlobal: 'Enfoque Global',
+      totalTrabPausa: 'Total Trabajo / Pausa',
+      mediaTrabDia: 'Media Trabajo / Día',
+      bloqueMaxPausas: 'Bloque Máx. / Media Pausas',
+      estadisticas: '📊 Estadísticas',
+      importarCsvs: '📤 Importar CSVs',
+      manual: '➕ Manual',
+      graficoTitulo: '📈 Evolución Diaria (Trabajo vs. Pausa)',
+      ratioEnfoque: 'Ratio de Enfoque',
+      bloqueMaxTrab: 'Bloque Máx. Trabajo',
+      mediaPausasDia: 'Media Pausas / Día',
+      colDia: 'Día',
+      colPausas: 'Pausas',
+      colEnfoque: 'Enfoque',
+      totalSemana: 'TOTAL SEMANA',
+      exportarCopia: '🛡️ Exportar Copia (.json)',
+      restaurarCopia: '🔄 Restaurar Copia (.json)',
+      faltaTrabajo: '⏳ Falta trabajo:',
+      margenPausa: '✅ Margen pausa:',
+      ignorada: '(ignorada)',
+      estaSemana: 'Esta semana'
+    },
+    en: {
+      locale: 'en-US',
+      guiaBtn: '❓ Help',
+      midiendoTrab: 'Tracking: Work',
+      midiendoPausa: 'Tracking: Break',
+      trabajo: 'Work',
+      pausa: 'Break',
+      cambiar: 'Switch (Space)',
+      reiniciar: 'Reset',
+      mini: '🪟 Mini',
+      ayudaTeclado: '<b>Space:</b> Switch Work / Break &nbsp;|&nbsp; <b>Enter:</b> Pause / Resume',
+      cerrarDia: '💾 Close Day',
+      exportarCsv: '📥 Export CSV',
+      importarCsv: '📤 Import CSV',
+      statsHoy: '⚡ Today\'s Stats',
+      enfoqueHoy: 'Focus Today',
+      objEnfoque: 'Focus Target (%)',
+      ignorarPausas: 'Ignore breaks ≤',
+      maxIgnoradas: 'Max ignored',
+      general: '🌍 Global',
+      todoHistorial: 'All time',
+      ultimaSem: 'Last week',
+      ultimas2Sem: 'Last 2 weeks',
+      ultimoMes: 'Last month',
+      ultimos3Mes: 'Last 3 months',
+      ultimos6Mes: 'Last 6 months',
+      ultimoAno: 'Last year',
+      rangoFechas: 'Date range...',
+      enfoqueGlobal: 'Global Focus',
+      totalTrabPausa: 'Total Work / Break',
+      mediaTrabDia: 'Avg Work / Day',
+      bloqueMaxPausas: 'Max Block / Avg Breaks',
+      estadisticas: '📊 Statistics',
+      importarCsvs: '📤 Import CSVs',
+      manual: '➕ Manual',
+      graficoTitulo: '📈 Daily Trend (Work vs. Break)',
+      ratioEnfoque: 'Focus Ratio',
+      bloqueMaxTrab: 'Max Work Block',
+      mediaPausasDia: 'Avg Breaks / Day',
+      colDia: 'Day',
+      colPausas: 'Breaks',
+      colEnfoque: 'Focus',
+      totalSemana: 'WEEKLY TOTAL',
+      exportarCopia: '🛡️ Export Backup (.json)',
+      restaurarCopia: '🔄 Restore Backup (.json)',
+      faltaTrabajo: '⏳ Work needed:',
+      margenPausa: '✅ Break buffer:',
+      ignorada: '(ignored)',
+      estaSemana: 'This week'
+    },
+    pt: {
+      locale: 'pt-PT',
+      guiaBtn: '❓ Ajuda',
+      midiendoTrab: 'Medindo: Trabalho',
+      midiendoPausa: 'Medindo: Pausa',
+      trabajo: 'Trabalho',
+      pausa: 'Pausa',
+      cambiar: 'Alternar (Espaço)',
+      reiniciar: 'Reiniciar',
+      mini: '🪟 Mini',
+      ayudaTeclado: '<b>Espaço:</b> Alternar Trabalho / Pausa &nbsp;|&nbsp; <b>Enter:</b> Pausar / Retomar',
+      cerrarDia: '💾 Fechar Dia',
+      exportarCsv: '📥 Exportar CSV',
+      importarCsv: '📤 Importar CSV',
+      statsHoy: '⚡ Estatísticas de Hoje',
+      enfoqueHoy: 'Foco Hoje',
+      objEnfoque: 'Meta de Foco (%)',
+      ignorarPausas: 'Ignorar pausas ≤',
+      maxIgnoradas: 'Máx. ignoradas',
+      general: '🌍 Geral',
+      todoHistorial: 'Todo o histórico',
+      ultimaSem: 'Última semana',
+      ultimas2Sem: 'Últimas 2 semanas',
+      ultimoMes: 'Último mês',
+      ultimos3Mes: 'Últimos 3 meses',
+      ultimos6Mes: 'Últimos 6 meses',
+      ultimoAno: 'Último ano',
+      rangoFechas: 'Intervalo de datas...',
+      enfoqueGlobal: 'Foco Global',
+      totalTrabPausa: 'Total Trabalho / Pausa',
+      mediaTrabDia: 'Média Trabalho / Dia',
+      bloqueMaxPausas: 'Bloco Máx. / Média Pausas',
+      estadisticas: '📊 Estatísticas',
+      importarCsvs: '📤 Importar CSVs',
+      manual: '➕ Manual',
+      graficoTitulo: '📈 Evolução Diária (Trabalho vs. Pausa)',
+      ratioEnfoque: 'Taxa de Foco',
+      bloqueMaxTrab: 'Bloco Máx. Trabalho',
+      mediaPausasDia: 'Média Pausas / Dia',
+      colDia: 'Dia',
+      colPausas: 'Pausas',
+      colEnfoque: 'Foco',
+      totalSemana: 'TOTAL SEMANA',
+      exportarCopia: '🛡️ Exportar Cópia (.json)',
+      restaurarCopia: '🔄 Restaurar Cópia (.json)',
+      faltaTrabajo: '⏳ Falta trabalho:',
+      margenPausa: '✅ Margem pausa:',
+      ignorada: '(ignorada)',
+      estaSemana: 'Esta semana'
+    },
+    fr: {
+      locale: 'fr-FR',
+      guiaBtn: '❓ Aide',
+      midiendoTrab: 'Suivi : Travail',
+      midiendoPausa: 'Suivi : Pause',
+      trabajo: 'Travail',
+      pausa: 'Pause',
+      cambiar: 'Changer (Espace)',
+      reiniciar: 'Réinitialiser',
+      mini: '🪟 Mini',
+      ayudaTeclado: '<b>Espace :</b> Alterner Travail / Pause &nbsp;|&nbsp; <b>Entrée :</b> Pause / Reprendre',
+      cerrarDia: '💾 Clôturer Jour',
+      exportarCsv: '📥 Exporter CSV',
+      importarCsv: '📤 Importer CSV',
+      statsHoy: '⚡ Stats d\'Aujourd\'hui',
+      enfoqueHoy: 'Focus Aujourd\'hui',
+      objEnfoque: 'Objectif Focus (%)',
+      ignorarPausas: 'Ignorer pauses ≤',
+      maxIgnoradas: 'Max ignorées',
+      general: '🌍 Général',
+      todoHistorial: 'Tout l\'historique',
+      ultimaSem: 'Dernière semaine',
+      ultimas2Sem: '2 dernières semaines',
+      ultimoMes: 'Dernier mois',
+      ultimos3Mes: '3 derniers mois',
+      ultimos6Mes: '6 derniers mois',
+      ultimoAno: 'Dernière année',
+      rangoFechas: 'Plage de dates...',
+      enfoqueGlobal: 'Focus Global',
+      totalTrabPausa: 'Total Travail / Pause',
+      mediaTrabDia: 'Moy. Travail / Jour',
+      bloqueMaxPausas: 'Bloc Max / Moy. Pauses',
+      estadisticas: '📊 Statistiques',
+      importarCsvs: '📤 Importer CSVs',
+      manual: '➕ Manuel',
+      graficoTitulo: '📈 Évolution Quotidienne (Travail vs. Pause)',
+      ratioEnfoque: 'Taux de Focus',
+      bloqueMaxTrab: 'Bloc Max Travail',
+      mediaPausasDia: 'Moy. Pauses / Jour',
+      colDia: 'Jour',
+      colPausas: 'Pauses',
+      colEnfoque: 'Focus',
+      totalSemana: 'TOTAL SEMAINE',
+      exportarCopia: '🛡️ Exporter Sauvegarde (.json)',
+      restaurarCopia: '🔄 Restaurer Sauvegarde (.json)',
+      faltaTrabajo: '⏳ Travail requis :',
+      margenPausa: '✅ Marge pause :',
+      ignorada: '(ignorée)',
+      estaSemana: 'Cette semaine'
+    }
+  };
+
+  function getLang() {
+    let l = document.getElementById('selector-idioma')?.value || 'es';
+    return IDIOMAS[l] || IDIOMAS.es;
+  }
+
+  function dibujarGraficoSemana(diasSemana) {
+    let contenedor = document.getElementById('grafico-barras-semana');
+    if (!contenedor) return;
+    contenedor.innerHTML = '';
+
+    if (diasSemana.length === 0) {
+      contenedor.innerHTML = `<div style="color: #666; font-size: 0.85em; margin: auto;">—</div>`;
+      return;
+    }
+
+    let maxTotal = Math.max(...diasSemana.map(d => d.trabajoMs + d.descansoMs), 1);
+    let t = getLang();
+
+    diasSemana.forEach(dia => {
+      let totalDia = dia.trabajoMs + dia.descansoMs;
+      let pctAlturaTotal = Math.max(8, Math.round((totalDia / maxTotal) * 100));
+      let pctTrab = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
+      let pctPausa = 100 - pctTrab;
+
+      let fechaCorta = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(t.locale, { weekday: 'short', day: '2-digit' });
+
+      let col = document.createElement('div');
+      col.style.cssText = 'display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end;';
+      col.title = `${fechaCorta}: ${formatear(dia.trabajoMs, true)} (${pctTrab}%) / ${formatear(dia.descansoMs, true)}`;
+
+      col.innerHTML = `
+        <div style="font-size: 0.7em; color: #aaa; margin-bottom: 4px;">${pctTrab}%</div>
+        <div style="width: 24px; max-width: 80%; height: ${pctAlturaTotal}%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 4px 4px 0 0; overflow: hidden; background: #222;">
+          <div style="height: ${pctPausa}%; background: #28a745; width: 100%; transition: height 0.3s;"></div>
+          <div style="height: ${pctTrab}%; background: #d4d4d4; width: 100%; transition: height 0.3s;"></div>
+        </div>
+        <div style="font-size: 0.72em; color: #999; margin-top: 5px; text-transform: capitalize; white-space: nowrap;">${fechaCorta}</div>
+      `;
+      contenedor.appendChild(col);
+    });
+  }
+
+
     let inicio = 0, acumuladoTramo = 0, intervalo = null;
   let totalA = 0, totalB = 0, numeroVuelta = 1;
   let registros = [], pipWindow = null;
@@ -410,12 +680,12 @@
       if (pctExacto < objetivo) {
         // Tiempo de trabajo continuo necesario para alcanzar el objetivo
         let msNecesarios = Math.ceil((ratioDecimal * totalHoy - trabActual) / (1 - ratioDecimal));
-        resObj.innerHTML = `⏳ Falta trabajo: <span style="color: #fbbf24;">${formatear(msNecesarios, true)}</span>`;
+        resObj.innerHTML = `⏳ ${getLang().faltaTrabajo}: <span style="color: #fbbf24;">${formatear(msNecesarios, true)}</span>`;
         resObj.style.color = "#e0e0e0";
       } else {
         // Tiempo de pausa que se puede tomar sin bajar del objetivo
         let msMargenPausa = Math.floor((trabActual / ratioDecimal) - totalHoy);
-        resObj.innerHTML = `✅ Margen pausa: <span style="color: #4ade80;">+${formatear(msMargenPausa, true)}</span>`;
+        resObj.innerHTML = `✅ ${getLang().margenPausa}: <span style="color: #4ade80;">+${formatear(msMargenPausa, true)}</span>`;
         resObj.style.color = "#e0e0e0";
       }
     }
@@ -539,7 +809,7 @@
 
     btn.innerText = intervalo ? '⏸' : '▶';
     btn.style.backgroundColor = intervalo ? '#d39e00' : '#28a745';
-    indicador.innerText = esTrabajo ? 'Midiendo: Trabajo' : 'Midiendo: Pausa';
+    indicador.innerText = esTrabajo ? getLang().midiendoTrab : getLang().midiendoPausa;
     indicador.className = esTrabajo ? 'turno-indicador activo-A' : 'turno-indicador activo-B';
 
     if (!intervalo) {
@@ -1041,7 +1311,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
     let semanaElegida = document.getElementById('selector-semana').value;
     let diasSemana = historial.filter(d => obtenerLunesDeSemana(d.fechaISO) === semanaElegida);
-
+    dibujarGraficoSemana(diasSemana);
     let tbody = document.getElementById('tabla-semana-body');
     tbody.innerHTML = '';
     let sumA = 0, sumB = 0, maxBloqueSemana = 0, totalPausas = 0;
@@ -1263,16 +1533,94 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     lector.readAsText(archivo, 'UTF-8');
   }
 
+  function cambiarIdiomaApp() {
+    let langCode = document.getElementById('selector-idioma').value;
+    localStorage.setItem('idioma_crono', langCode);
+    let t = getLang();
+
+    // Cabecera y botones principales
+    document.getElementById('btn-guia-top').innerText = t.guiaBtn;
+    document.getElementById('btn-vuelta').innerText = t.cambiar;
+    document.getElementById('btn-reiniciar').innerText = t.reiniciar;
+    document.getElementById('btn-pip').innerText = t.mini;
+    document.querySelector('.ayuda-teclado').innerHTML = t.ayudaTeclado;
+
+    // Cajas totales y botones archivo día
+    document.querySelector('.caja-A h3').innerText = t.trabajo;
+    document.querySelector('.caja-B h3').innerText = t.pausa;
+    let btnsDia = document.querySelectorAll('.acciones-archivo button');
+    if (btnsDia.length >= 3) {
+      btnsDia.at(0).innerText = t.cerrarDia;
+      btnsDia.at(1).innerText = t.exportarCsv;
+      btnsDia.at(2).innerText = t.importarCsv;
+    }
+
+    // Columna derecha (Hoy y General)
+    let titulosDer = document.querySelectorAll('.columna-derecha h3');
+    if (titulosDer.length >= 2) {
+      titulosDer.at(0).innerText = t.statsHoy;
+      titulosDer.at(1).innerText = t.general;
+    }
+    document.querySelector('label[for="input-objetivo-enfoque"]').innerText = t.objEnfoque;
+    document.querySelector('label[for="input-min-pausa"]').innerText = t.ignorarPausas;
+    document.querySelector('label[for="input-max-ignoradas"]').innerText = t.maxIgnoradas;
+
+    // Opciones del desplegable General
+    let selGen = document.getElementById('filtro-general');
+    if (selGen && selGen.options.length >= 8) {
+      selGen.options.at(0).text = t.todoHistorial;
+      selGen.options.at(1).text = t.ultimaSem;
+      selGen.options.at(2).text = t.ultimas2Sem;
+      selGen.options.at(3).text = t.ultimoMes;
+      selGen.options.at(4).text = t.ultimos3Mes;
+      selGen.options.at(5).text = t.ultimos6Mes;
+      selGen.options.at(6).text = t.ultimoAno;
+      selGen.options.at(7).text = t.rangoFechas;
+    }
+
+    // Panel semanal y gráfico
+    let titSem = document.querySelector('#panel-semanal h3');
+    if (titSem) titSem.innerText = t.estadisticas;
+    let btnsSem = document.querySelectorAll('#panel-semanal .cabecera-stats button');
+    if (btnsSem.length >= 3) {
+      btnsSem.at(0).innerText = t.importarCsvs;
+      btnsSem.at(1).innerText = t.manual;
+      btnsSem.at(2).innerText = t.exportarCsv;
+    }
+    document.getElementById('lbl-grafico-titulo').innerText = t.graficoTitulo;
+    document.getElementById('lbl-leyenda-trab').innerText = t.trabajo;
+    document.getElementById('lbl-leyenda-pausa').innerText = t.pausa;
+
+    // Cabeceras y pie de tabla semanal
+    let ths = document.querySelectorAll('#panel-semanal th');
+    if (ths.length >= 5) {
+      ths.at(0).innerText = t.colDia;
+      ths.at(1).innerText = t.trabajo;
+      ths.at(2).innerText = t.pausa;
+      ths.at(3).innerText = t.colPausas;
+      ths.at(4).innerText = t.colEnfoque;
+    }
+    let tdTotalSem = document.querySelector('#panel-semanal tfoot td');
+    if (tdTotalSem) tdTotalSem.innerText = t.totalSemana;
+
+    // Refrescar textos dinámicos en vivo
+    sincronizarEstadoVisual();
+    redibujarHistorialYTotalesHoy();
+    actualizarSelectorSemanas();
+    renderizarStatsGenerales();
+  }
 
 
   window.addEventListener('DOMContentLoaded', () => { 
+        let idiomaGuardado = localStorage.getItem('idioma_crono') || 'es';
+        document.getElementById('selector-idioma').value = idiomaGuardado;
         let objGuardado = localStorage.getItem('objetivo_enfoque_crono');
         if (objGuardado) document.getElementById('input-objetivo-enfoque').value = objGuardado;
         let minPausaGuardado = localStorage.getItem('min_pausa_crono');
         let maxIgnoradasGuardado = localStorage.getItem('max_ignoradas_crono');
         if (maxIgnoradasGuardado !== null) document.getElementById('input-max-ignoradas').value = maxIgnoradasGuardado;
         if (minPausaGuardado !== null) document.getElementById('input-min-pausa').value = minPausaGuardado;
-        restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();
+        restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();cambiarIdiomaApp();
   });
 
   function abrirGuia() {
