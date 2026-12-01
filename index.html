@@ -1526,7 +1526,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     lector.readAsText(archivo, 'UTF-8');
   }
 
-      function cambiarIdiomaApp() {
+    function cambiarIdiomaApp() {
     let langCode = document.getElementById('selector-idioma').value;
     localStorage.setItem('idioma_crono', langCode);
     let t = getLang();
@@ -1549,16 +1549,16 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     setTexto('.caja-B h3', t.pausa);
     let btnsDia = document.querySelectorAll('.acciones-archivo button');
     if (btnsDia.length >= 3) {
-      btnsDia.at(0).innerText = t.cerrarDia;
-      btnsDia.at(1).innerText = t.exportarCsv;
-      btnsDia.at(2).innerText = t.importarCsv;
+      btnsDia[0].innerText = t.cerrarDia;
+      btnsDia[1].innerText = t.exportarCsv;
+      btnsDia[2].innerText = t.importarCsv;
     }
 
     // 3. Columna derecha: Títulos y etiquetas
     let titulosDer = document.querySelectorAll('.columna-derecha h3');
     if (titulosDer.length >= 2) {
-      titulosDer.at(0).innerText = t.statsHoy;
-      titulosDer.at(1).innerText = t.general;
+      titulosDer[0].innerText = t.statsHoy;
+      titulosDer[1].innerText = t.general;
     }
     setTexto('#lbl-enfoque-hoy', t.enfoqueHoy);
     setTexto('label[for="input-objetivo-enfoque"]', t.objEnfoque);
@@ -1568,14 +1568,14 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     // 4. Columna derecha: Desplegable y Tarjetas de Estadísticas Generales
     let selGen = document.getElementById('filtro-general');
     if (selGen && selGen.options.length >= 8) {
-      selGen.options.at(0).text = t.todoHistorial;
-      selGen.options.at(1).text = t.ultimaSem;
-      selGen.options.at(2).text = t.ultimas2Sem;
-      selGen.options.at(3).text = t.ultimoMes;
-      selGen.options.at(4).text = t.ultimos3Mes;
-      selGen.options.at(5).text = t.ultimos6Mes;
-      selGen.options.at(6).text = t.ultimoAno;
-      selGen.options.at(7).text = t.rangoFechas;
+      selGen.options[0].text = t.todoHistorial;
+      selGen.options[1].text = t.ultimaSem;
+      selGen.options[2].text = t.ultimas2Sem;
+      selGen.options[3].text = t.ultimoMes;
+      selGen.options[4].text = t.ultimos3Mes;
+      selGen.options[5].text = t.ultimos6Mes;
+      selGen.options[6].text = t.ultimoAno;
+      selGen.options[7].text = t.rangoFechas;
     }
     setTexto('#lbl-gen-enfoque', t.enfoqueGlobal);
     setTexto('#lbl-gen-totales', t.totalTrabPausa);
@@ -1586,9 +1586,9 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     setTexto('#panel-semanal h3', t.estadisticas);
     let btnsSem = document.querySelectorAll('#panel-semanal .cabecera-stats button');
     if (btnsSem.length >= 3) {
-      btnsSem.at(0).innerText = t.importarCsvs;
-      btnsSem.at(1).innerText = t.manual;
-      btnsSem.at(2).innerText = t.exportarCsv;
+      btnsSem[0].innerText = t.importarCsvs;
+      btnsSem[1].innerText = t.manual;
+      btnsSem[2].innerText = t.exportarCsv;
     }
     setTexto('#lbl-grafico-titulo', t.graficoTitulo);
     setTexto('#lbl-leyenda-trab', t.trabajo);
@@ -1596,19 +1596,19 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
 
     let cardsSem = document.querySelectorAll('#panel-semanal .card-metrica > div:first-child');
     if (cardsSem.length >= 4) {
-      cardsSem.at(0).innerText = t.ratioEnfoque;
-      cardsSem.at(1).innerText = t.mediaTrabDia;
-      cardsSem.at(2).innerText = t.bloqueMaxTrab;
-      cardsSem.at(3).innerText = t.mediaPausasDia;
+      cardsSem[0].innerText = t.ratioEnfoque;
+      cardsSem[1].innerText = t.mediaTrabDia;
+      cardsSem[2].innerText = t.bloqueMaxTrab;
+      cardsSem[3].innerText = t.mediaPausasDia;
     }
 
     let ths = document.querySelectorAll('#panel-semanal th');
     if (ths.length >= 5) {
-      ths.at(0).innerText = t.colDia;
-      ths.at(1).innerText = t.trabajo;
-      ths.at(2).innerText = t.pausa;
-      ths.at(3).innerText = t.colPausas;
-      ths.at(4).innerText = t.colEnfoque;
+      ths[0].innerText = t.colDia;
+      ths[1].innerText = t.trabajo;
+      ths[2].innerText = t.pausa;
+      ths[3].innerText = t.colPausas;
+      ths[4].innerText = t.colEnfoque;
     }
     setTexto('#panel-semanal tfoot td', t.totalSemana);
 
@@ -1622,8 +1622,6 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     actualizarSelectorSemanas();
     renderizarStatsGenerales();
   }
-
-
 
   window.addEventListener('DOMContentLoaded', () => { 
         let idiomaGuardado = localStorage.getItem('idioma_crono') || 'es';
