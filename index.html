@@ -827,7 +827,7 @@
         let esCorta = (umbralMs > 0 && ms <= umbralMs);
         if (esCorta && contadorIgnoradas < maxIgnoradas) {
           contadorIgnoradas++;
-          numerosIgnorados.add(r.numero);
+          numerosIgnorados.add(Number(r.numero));
         } else {
           pausaSum += ms;
           pausasValidas++;
@@ -892,9 +892,10 @@
     let t = getLang();
     let esTrabajo = (categoria === 'Trabajo');
     let nombreCategoria = esTrabajo ? t.trabajo : t.pausa;
-    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
-    let { numerosIgnorados } = calcularTotalesFiltradosHoy(tramoActual);
-    let ignorada = (!esTrabajo && numerosIgnorados.has(num));
+    
+    // Obtiene el conjunto exacto de números de tramo que realmente están siendo ignorados
+    let { numerosIgnorados } = calcularTotalesFiltradosHoy(0);
+    let ignorada = (!esTrabajo && numerosIgnorados.has(Number(num)));
 
     let li = document.createElement('li');
     li.style.opacity = ignorada ? '0.5' : '1';
