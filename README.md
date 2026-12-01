@@ -35,7 +35,7 @@ Una aplicación web ligera, gratuita y sin dependencias diseñada para medir jor
   * Agrupa los días cerrados de lunes a domingo con selector desplegable para consultar semanas anteriores.
   * **Importación masiva (`Importar CSVs`):** Permite seleccionar múltiples archivos diarios a la vez y extrae la fecha directamente del nombre (`YYYY-MM-DD`) para ubicarlos en su semana correspondiente.
   * **Registro manual y exportación:** Añade días anteriores a mano y exporta cualquier semana a CSV.
-* **Guía integrada:** Incluye un botón **❓ Guía / Help** con resumen rápido bilingüe y enlace a la documentación completa (`info.html`).
+* **Guía integrada:** Incluye un botón **❓ Guía ** con resumen rápido bilingüe y enlace a la documentación completa (`info.html`).
 
 ---
 
@@ -83,7 +83,7 @@ A lightweight, zero-dependency web application built to track work sessions usin
   * Organizes closed workdays into Monday–Sunday weeks with a dropdown selector to browse past weeks.
   * **Bulk CSV Import (`Importar CSVs`):** Select multiple daily `.csv` files at once; the app automatically parses the `YYYY-MM-DD` date from each filename and assigns it to the right week.
   * **Manual Entry & Weekly Export:** Add past records manually and export any weekly summary to CSV.
-* **Built-in Guide:** Includes a **❓ Guía / Help** modal with a bilingual quick reference and a link to the full documentation page (`info.html`).
+* **Built-in Guide:** Includes a **❓ Help** modal with a bilingual quick reference and a link to the full documentation page (`info.html`).
 
 ---
 
