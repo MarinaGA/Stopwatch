@@ -798,7 +798,7 @@
     }
   }
 
-  function guardarConfigPausas() {
+    function guardarConfigPausas() {
     let minVal = parseFloat(document.getElementById('input-min-pausa').value);
     let maxVal = parseInt(document.getElementById('input-max-ignoradas').value);
     if (!isNaN(minVal) && minVal >= 0) localStorage.setItem('min_pausa_crono', minVal);
@@ -806,7 +806,7 @@
     redibujarHistorialYTotalesHoy();
   }
 
-      function calcularTotalesFiltradosHoy(tramoEnCursoMs = 0) {
+  function calcularTotalesFiltradosHoy(tramoEnCursoMs = 0) {
     let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
     let maxIgnoradas = parseInt(document.getElementById('input-max-ignoradas')?.value);
     if (isNaN(maxIgnoradas)) maxIgnoradas = 10;
@@ -888,73 +888,6 @@
     return { trabSum, pausaSum, pausasValidas, maxBloqueTrab, numerosIgnorados, rachaDisplayMs };
   }
 
-    let minMinutos = parseFloat(document.getElementById('input-min-pausa')?.value) || 0;
-    let maxIgnoradas = parseInt(document.getElementById('input-max-ignoradas')?.value);
-    if (isNaN(maxIgnoradas)) maxIgnoradas = 10;
-
-    let umbralMs = minMinutos * 60000;
-    let trabSum = 0;
-    let pausaSum = 0;
-    let pausasValidas = 0;
-    let contadorIgnoradas = 0;
-    let numerosIgnorados = new Set();
-
-    // 1. Primera pasada: identificar qué pausas son ignoradas y sumar totales
-    registros.forEach(r => {
-      let ms = Math.round(parseFloat(r.segundos) * 1000);
-      if (r.tipo === 'Trabajo') {
-        trabSum += ms;
-      } else {
-        let esCorta = (umbralMs > 0 && ms <= umbralMs);
-        if (esCorta && contadorIgnoradas < maxIgnoradas) {
-          contadorIgnoradas++;
-          numerosIgnorados.add(r.numero);
-        } else {
-          pausaSum += ms;
-          pausasValidas++;
-        }
-      }
-    });
-
-    // 2. Segunda pasada: calcular el Bloque Máximo de Trabajo uniendo los separados por pausas ignoradas
-    let maxBloqueTrab = 0;
-    let rachaAcumulada = 0;
-
-    registros.forEach(r => {
-      let ms = Math.round(parseFloat(r.segundos) * 1000);
-      if (r.tipo === 'Trabajo') {
-        rachaAcumulada += ms;
-        if (rachaAcumulada > maxBloqueTrab) maxBloqueTrab = rachaAcumulada;
-      } else {
-        // Si la pausa NO fue ignorada, rompe la racha de concentración
-        if (!numerosIgnorados.has(r.numero)) {
-          rachaAcumulada = 0;
-        }
-      }
-    });
-
-    // 3. Evaluar el tramo actual en curso
-    let esTrabajo = (numeroVuelta % 2 !== 0);
-    let rachaDisplayMs = tramoEnCursoMs;
-
-    if (esTrabajo) {
-      trabSum += tramoEnCursoMs;
-      rachaDisplayMs = rachaAcumulada + tramoEnCursoMs;
-      if (rachaDisplayMs > maxBloqueTrab) maxBloqueTrab = rachaDisplayMs;
-    } else if (tramoEnCursoMs > 0) {
-      let esCorta = (umbralMs > 0 && tramoEnCursoMs <= umbralMs);
-      if (esCorta && contadorIgnoradas < maxIgnoradas) {
-        contadorIgnoradas++;
-      } else {
-        pausaSum += tramoEnCursoMs;
-        pausasValidas++;
-      }
-    }
-
-    return { trabSum, pausaSum, pausasValidas, maxBloqueTrab, numerosIgnorados, rachaDisplayMs };
-  }
-
-
   function agregarFilaHistorial(num, categoria, tiempoTexto) {
     let t = getLang();
     let esTrabajo = (categoria === 'Trabajo');
@@ -974,8 +907,6 @@
     `;
     document.getElementById('historial').prepend(li);
   }
-
-
 
   function actualizar() {
     let tramoActual = (Date.now() - inicio) + acumuladoTramo;
