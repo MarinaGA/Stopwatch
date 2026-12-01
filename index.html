@@ -301,6 +301,9 @@
         <span><span style="display: inline-block; width: 7px; height: 7px; background: #4ade80; border-radius: 50%; margin-right: 3px;"></span><span id="lbl-leyenda-pausa">Pausa</span></span>
         <span><span style="display: inline-block; width: 7px; height: 7px; background: #fbbf24; border-radius: 50%; margin-right: 3px;"></span>%</span>
         <span><span style="display: inline-block; width: 7px; height: 7px; background:rgba(56, 189, 248, 0.55); border-radius: 2px; margin-right: 3px;"></span><span id="lbl-leyenda-pausas-n">Pausas</span></span>
+        <span><span style="display: inline-block; width: 7px; height: 7px; background: rgba(56, 189, 248, 0.55); border-radius: 2px; margin-right: 3px;"></span><span id="lbl-leyenda-pausas-n">Pausas</span></span>
+        <span><span style="color: #c084fc; font-weight: bold; margin-right: 2px;">*</span>Total</span>
+
       </div>
       <div id="grafico-general" style="height: 145px; width: 100%;"></div>
     </div>
@@ -1583,19 +1586,26 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     }
   }
 
-    function generarSVGGrafico(diasFiltrados, esGrande = false) {
+      let customMaxHoras = null;
+  let customMaxPausas = null;
+
+  function generarSVGGrafico(diasFiltrados, esGrande = false) {
     let datos = [...diasFiltrados].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
     if (datos.length === 0) {
       return `<div style="color: #666; font-size: 0.85em; text-align: center; padding-top: 45px;">—</div>`;
     }
 
     let t = getLang();
-    // Eje izquierdo en horas: mínimo 6 horas (21,600,000 ms), sube en horas enteras si algún día pasa de 6h
-    let maxHoras = Math.max(6, Math.ceil(Math.max(...datos.map(d => Math.max(d.trabajoMs, d.descansoMs)), 0) / 3600000));
+    // Eje izquierdo en horas: mínimo 6h o el máximo entre Trabajo+Pausa y el valor personalizado
+    let maxTiempoRealMs = Math.max(...datos.map(d => d.trabajoMs + d.descansoMs), 0);
+    let maxHorasAuto = Math.max(6, Math.ceil(maxTiempoRealMs / 3600000));
+    let maxHoras = (esGrande && customMaxHoras && customMaxHoras > 0) ? customMaxHoras : maxHorasAuto;
     let maxValTiempo = maxHoras * 3600000;
 
-    // Eje de barras de pausas: mínimo techo de 10 para que pocas pausas no se vean gigantes
-    let maxPausas = Math.max(10, Math.max(...datos.map(d => d.numPausas || 0), 0));
+    // Eje de pausas: mínimo 10 o el máximo entre pausas reales y el valor personalizado
+    let maxPausasAuto = Math.max(10, Math.max(...datos.map(d => d.numPausas || 0), 0));
+    let maxPausas = (esGrande && customMaxPausas && customMaxPausas > 0) ? customMaxPausas : maxPausasAuto;
+
     let muchosDatos = esGrande ? (datos.length > 35) : (datos.length > 10);
 
     let w = esGrande ? 760 : 300;
@@ -1623,11 +1633,13 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       let pctEnfoque = totalDia > 0 ? Math.round((dia.trabajoMs / totalDia) * 100) : 0;
       let numPausas = dia.numPausas || 0;
 
-      let yTrab = padTop + altoUtil - (dia.trabajoMs / maxValTiempo) * altoUtil;
-      let yPausa = padTop + altoUtil - (dia.descansoMs / maxValTiempo) * altoUtil;
+      // Limitar visualmente al techo del eje por si el usuario pone un máximo manual menor
+      let yTrab = padTop + altoUtil - Math.min(1, dia.trabajoMs / maxValTiempo) * altoUtil;
+      let yPausa = padTop + altoUtil - Math.min(1, dia.descansoMs / maxValTiempo) * altoUtil;
+      let yTotal = padTop + altoUtil - Math.min(1, totalDia / maxValTiempo) * altoUtil;
       let yPct = padTop + altoUtil - (pctEnfoque / 100) * altoUtil;
 
-      let altoBarra = (numPausas / maxPausas) * altoUtil;
+      let altoBarra = Math.min(1, numPausas / maxPausas) * altoUtil;
       let yBarra = padTop + altoUtil - altoBarra;
 
       let fechaCorta = new Date(dia.fechaISO + 'T12:00:00').toLocaleDateString(t.locale, { day: '2-digit', month: '2-digit' });
@@ -1636,6 +1648,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
         x, esVacio, fecha: fechaCorta,
         yTrab, msTrab: dia.trabajoMs,
         yPausa, msPausa: dia.descansoMs,
+        yTotal, msTotal: totalDia,
         yPct, pct: pctEnfoque,
         yBarra, altoBarra, numPausas
       });
@@ -1648,7 +1661,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
 
     let svgHTML = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%; overflow: visible;">`;
 
-    // 1. Guías horizontales y etiquetas Eje Y Derecho (% Enfoque cada 20%: 0, 20, 40, 60, 80, 100)
+    // 1. Guías horizontales y etiquetas Eje Y Derecho (% Enfoque cada 20%)
     for (let pct = 0; pct <= 100; pct += 20) {
       let yGuia = padTop + altoUtil - (pct / 100) * altoUtil;
       let trazo = pct === 0 ? 'stroke="#383838"' : 'stroke="#252525" stroke-dasharray="3,3"';
@@ -1657,13 +1670,13 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     }
 
     // 2. Etiquetas Eje Y Izquierdo (Horas: de 0h hasta maxHoras)
-    let pasoHoras = maxHoras <= 8 ? 1 : 2;
+    let pasoHoras = maxHoras <= 8 ? 1 : (maxHoras <= 16 ? 2 : 4);
     for (let hr = 0; hr <= maxHoras; hr += pasoHoras) {
       let yHr = padTop + altoUtil - (hr / maxHoras) * altoUtil;
       svgHTML += `<text x="${padLeft - 5}" y="${yHr + 3}" fill="#bbb" font-size="${fontEje}" text-anchor="end">${hr}h</text>`;
     }
 
-    // 3. Barras de fondo para Nº de Pausas (mismo azul y número en la base)
+    // 3. Barras de fondo para Nº de Pausas
     puntos.forEach(p => {
       if (!p.esVacio && p.numPausas > 0) {
         svgHTML += `<rect x="${p.x - anchoBarra / 2}" y="${p.yBarra}" width="${anchoBarra}" height="${p.altoBarra}" rx="2" fill="${colorAzul}">
@@ -1675,7 +1688,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       }
     });
 
-    // 4. Construcción de segmentos continuos (saltando días vacíos para crear gaps reales)
+    // 4. Líneas continuas (saltando días vacíos para mantener gaps)
     let segmentosTrab = [], segmentosPausa = [], segmentosPct = [];
     let segT = [], segP = [], segE = [];
 
@@ -1706,8 +1719,9 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       if (seg.length > 1) svgHTML += `<polyline fill="none" stroke="#4ade80" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round" points="${seg.join(' ')}" />`;
     });
 
-    // 5. Puntos interactivos (solo en días con datos) y fechas en eje X (todos los días)
+    // 5. Puntos interactivos, asteriscos violetas (Total) y fechas en eje X
     let radioPunto = esGrande ? 3.8 : (muchosDatos ? 2.2 : 3);
+    let fontAsterisco = esGrande ? '18' : '13';
 
     puntos.forEach((p, idx) => {
       let mostrarFecha = !muchosDatos || idx === 0 || idx === puntos.length - 1 || idx === Math.floor(puntos.length / 2);
@@ -1725,7 +1739,10 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
           </circle>
           <circle cx="${p.x}" cy="${p.yPausa}" r="${radioPunto}" fill="#141414" stroke="#4ade80" stroke-width="1.6">
             <title>${p.fecha} — ${t.pausa}: ${formatear(p.msPausa, true)}</title>
-          </circle>`;
+          </circle>
+          <text x="${p.x}" y="${p.yTotal + (esGrande ? 6 : 4.5)}" fill="#c084fc" font-size="${fontAsterisco}" font-weight="bold" text-anchor="middle" style="cursor: default;">*
+            <title>${p.fecha} — Total: ${formatear(p.msTotal, true)}</title>
+          </text>`;
       }
     });
 
@@ -1739,7 +1756,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
   }
 
   function abrirGraficoPiP() {
-    pipGraficoWindow = window.open('', 'GraficoFocusTimer', 'width=1050,height=560,resizable=yes');
+    pipGraficoWindow = window.open('', 'GraficoFocusTimer', 'width=1050,height=580,resizable=yes');
     if (!pipGraficoWindow) {
       alert("Por favor, permite las ventanas emergentes (pop-ups) en tu navegador para ampliar la gráfica.");
       return;
@@ -1752,20 +1769,50 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
   function actualizarContenidoPipGrafico() {
     if (!pipGraficoWindow || pipGraficoWindow.closed) return;
     let t = getLang();
+
+    let maxTiempoRealMs = Math.max(...ultimosDatosGrafico.map(d => d.trabajoMs + d.descansoMs), 0);
+    let valHoras = customMaxHoras || Math.max(6, Math.ceil(maxTiempoRealMs / 3600000));
+    let valPausas = customMaxPausas || Math.max(10, Math.max(...ultimosDatosGrafico.map(d => d.numPausas || 0), 0));
+
     let svgGrande = generarSVGGrafico(ultimosDatosGrafico, true);
+
     pipGraficoWindow.document.body.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #2e2e2e; padding-bottom:10px; flex-shrink:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid #2e2e2e; padding-bottom:10px; flex-shrink:0;">
         <span style="font-weight:bold; font-size:1.15em;">${t.graficoTitulo}</span>
-        <div style="display:flex; gap:16px; font-size:0.9em; color:#bbb;">
-          <span><span style="display:inline-block; width:9px; height:9px; background:#d4d4d4; border-radius:50%; margin-right:5px;"></span>${t.trabajo}</span>
-          <span><span style="display:inline-block; width:9px; height:9px; background:#4ade80; border-radius:50%; margin-right:5px;"></span>${t.pausa}</span>
-          <span><span style="display:inline-block; width:9px; height:9px; background:#fbbf24; border-radius:50%; margin-right:5px;"></span>${t.colEnfoque} (%)</span>
-          <span><span style="display:inline-block; width:9px; height:9px; background:rgba(56, 189, 248, 0.55); border-radius:2px; margin-right:5px;"></span>${t.colPausas}</span>
+        
+        <div style="display:flex; align-items:center; gap:12px; background:#1e1e1e; padding:5px 12px; border-radius:8px; border:1px solid #333; font-size:0.85em;">
+          <label style="color:#bbb;">Máx. h: <input type="number" id="pip-max-h" min="1" max="24" value="${valHoras}" style="width:46px; background:#121212; color:white; border:1px solid #555; border-radius:4px; padding:2px 5px; text-align:center; font-weight:bold;"></label>
+                    <label style="color:#38bdf8;">Máx. ${t.colPausas}: <input type="number" id="pip-max-p" min="1" max="100" value="${valPausas}" style="width:46px; background:#121212; color:white; border:1px solid #555; border-radius:4px; padding:2px 5px; text-align:center; font-weight:bold;"></label>
+        </div>
+
+        <div style="display:flex; gap:14px; font-size:0.88em; color:#bbb;">
+          <span><span style="display:inline-block; width:9px; height:9px; background:#d4d4d4; border-radius:50%; margin-right:4px;"></span>${t.trabajo}</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#4ade80; border-radius:50%; margin-right:4px;"></span>${t.pausa}</span>
+          <span><span style="color:#c084fc; font-weight:bold; margin-right:3px;">*</span>Total</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#fbbf24; border-radius:50%; margin-right:4px;"></span>${t.colEnfoque} (%)</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:rgba(56, 189, 248, 0.55); border-radius:2px; margin-right:4px;"></span>${t.colPausas}</span>
         </div>
       </div>
-      <div style="flex:1; width:100%; min-height:0;">${svgGrande}</div>
+      <div id="pip-svg-container" style="flex:1; width:100%; min-height:0;">${svgGrande}</div>
     `;
+
+    let inpH = pipGraficoWindow.document.getElementById('pip-max-h');
+    let inpP = pipGraficoWindow.document.getElementById('pip-max-p');
+
+    inpH.oninput = () => {
+      let v = parseInt(inpH.value);
+      customMaxHoras = (!isNaN(v) && v >= 1) ? v : null;
+      pipGraficoWindow.document.getElementById('pip-svg-container').innerHTML = generarSVGGrafico(ultimosDatosGrafico, true);
+    };
+
+    inpP.oninput = () => {
+      let v = parseInt(inpP.value);
+      customMaxPausas = (!isNaN(v) && v >= 1) ? v : null;
+      pipGraficoWindow.document.getElementById('pip-svg-container').innerHTML = generarSVGGrafico(ultimosDatosGrafico, true);
+    };
   }
+
+
 
   function inicializarPanelGeneral() {
     let filtroGuardado = localStorage.getItem('filtro_general_crono') || 'todo';
