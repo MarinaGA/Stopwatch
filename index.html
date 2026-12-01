@@ -1738,18 +1738,15 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     if (contenedor) contenedor.innerHTML = generarSVGGrafico(diasFiltrados, false);
   }
 
-  async function abrirGraficoPiP() {
-    if (!('documentPictureInPicture' in window)) {
-      alert("Tu navegador no soporta ventanas flotantes PiP (usa Chrome o Edge).");
+  function abrirGraficoPiP() {
+    pipGraficoWindow = window.open('', 'GraficoFocusTimer', 'width=1050,height=560,resizable=yes');
+    if (!pipGraficoWindow) {
+      alert("Por favor, permite las ventanas emergentes (pop-ups) en tu navegador para ampliar la gráfica.");
       return;
     }
-    try {
-      pipGraficoWindow = await documentPictureInPicture.requestWindow({ width: 820, height: 430 });
-      pipGraficoWindow.document.body.style.cssText = "margin:0; padding:18px; background:#141414; color:#f0f0f0; font-family:'Segoe UI',sans-serif; box-sizing:border-box;";
-      actualizarContenidoPipGrafico();
-    } catch (err) {
-      console.error(err);
-    }
+    pipGraficoWindow.document.title = getLang().graficoTitulo;
+    pipGraficoWindow.document.body.style.cssText = "margin:0; padding:22px; background:#141414; color:#f0f0f0; font-family:'Segoe UI',sans-serif; box-sizing:border-box; height:100vh; display:flex; flex-direction:column;";
+    actualizarContenidoPipGrafico();
   }
 
   function actualizarContenidoPipGrafico() {
@@ -1757,19 +1754,18 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let t = getLang();
     let svgGrande = generarSVGGrafico(ultimosDatosGrafico, true);
     pipGraficoWindow.document.body.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #2e2e2e; padding-bottom:8px;">
-        <span style="font-weight:bold; font-size:1.05em;">${t.graficoTitulo}</span>
-        <div style="display:flex; gap:14px; font-size:0.85em; color:#bbb;">
-          <span><span style="display:inline-block; width:9px; height:9px; background:#d4d4d4; border-radius:50%; margin-right:4px;"></span>${t.trabajo}</span>
-          <span><span style="display:inline-block; width:9px; height:9px; background:#4ade80; border-radius:50%; margin-right:4px;"></span>${t.pausa}</span>
-          <span><span style="display:inline-block; width:9px; height:9px; background:#fbbf24; border-radius:50%; margin-right:4px;"></span>${t.colEnfoque} (%)</span>
-          <span><span style="display:inline-block; width:9px; height:9px; background:rgba(56, 189, 248, 0.55); border-radius:2px; margin-right:4px;"></span>${t.colPausas}</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #2e2e2e; padding-bottom:10px; flex-shrink:0;">
+        <span style="font-weight:bold; font-size:1.15em;">${t.graficoTitulo}</span>
+        <div style="display:flex; gap:16px; font-size:0.9em; color:#bbb;">
+          <span><span style="display:inline-block; width:9px; height:9px; background:#d4d4d4; border-radius:50%; margin-right:5px;"></span>${t.trabajo}</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#4ade80; border-radius:50%; margin-right:5px;"></span>${t.pausa}</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#fbbf24; border-radius:50%; margin-right:5px;"></span>${t.colEnfoque} (%)</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:rgba(56, 189, 248, 0.55); border-radius:2px; margin-right:5px;"></span>${t.colPausas}</span>
         </div>
       </div>
-      <div style="height:340px; width:100%;">${svgGrande}</div>
+      <div style="flex:1; width:100%; min-height:0;">${svgGrande}</div>
     `;
   }
-
 
   function inicializarPanelGeneral() {
     let filtroGuardado = localStorage.getItem('filtro_general_crono') || 'todo';
