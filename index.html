@@ -935,10 +935,14 @@
     let { numerosIgnorados } = calcularTotalesFiltradosHoy(0);
     let ignorada = (!esTrabajo && numerosIgnorados.has(Number(num)));
 
+    let reg = registros.find(r => Number(r.numero) === Number(num));
+    let etiquetaHora = (reg && reg.horaInicio) ? `<span style="color: #888; font-size: 0.85em; margin-right: 4px;">[${reg.horaInicio}]</span>` : '';
+
+
     let li = document.createElement('li');
     li.style.opacity = ignorada ? '0.5' : '1';
     li.innerHTML = `
-      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">#${num} - ${nombreCategoria} ${ignorada ? `<small style="color:#888;">${t.ignorada}</small>` : ''}</span>
+      <span class="${esTrabajo ? 'tag-A' : 'tag-B'}">${etiquetaHora}#${num} - ${nombreCategoria} ${ignorada ? `<small style="color:#888;">${t.ignorada}</small>` : ''}</span>
       <div style="display: flex; align-items: center; gap: 12px;">
         <span>${tiempoTexto}</span>
         <button onclick="eliminarRegistro(${num})" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em; border: none; cursor: pointer;" title="✕">✕</button>
@@ -1002,9 +1006,10 @@
 
   function guardarEstado() {
     let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
-    let estado = { totalA, totalB, numeroVuelta, acumuladoTramo: tramoActual, registros };
+    let estado = { totalA, totalB, numeroVuelta, acumuladoTramo: tramoActual, registros, horaInicioTramo };
     localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(estado));
   }
+
 
   function redibujarHistorialYTotalesHoy() {
     let lista = document.getElementById('historial');
@@ -1020,24 +1025,57 @@
   }
 
 
-    function restaurarEstado() {
+  function restaurarEstado() {
     let guardado = localStorage.getItem('cronometro_trabajo_descanso');
     if (!guardado) return;
     try {
       let e = JSON.parse(guardado);
-      totalA = e.totalA || 0; totalB = e.totalB || 0;
-      numeroVuelta = e.numeroVuelta || 1; acumuladoTramo = e.acumuladoTramo || 0;
+      totalA = e.totalA || 0;
+      totalB = e.totalB || 0;
+      numeroVuelta = e.numeroVuelta || 1;
+      acumuladoTramo = e.acumuladoTramo || 0;
       registros = e.registros || [];
+      horaInicioTramo = e.horaInicioTramo || "";
 
       document.getElementById('display-actual').innerText = formatear(acumuladoTramo);
       redibujarHistorialYTotalesHoy();
       sincronizarEstadoVisual();
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error("Error restaurando:", err);
+    }
+  }
+
+
+
+  let desfaseInternetMs = 0;
+  let horaInicioTramo = "";
+
+  async function sincronizarHoraInternet() {
+    try {
+      // Consulta gratuita y sin clave para obtener la hora real según tu IP/zona
+      let resp = await fetch('https://timeapi.io');
+      if (resp.ok) {
+        let data = await resp.json();
+        let horaRealMs = new Date(data.dateTime).getTime();
+        if (!isNaN(horaRealMs)) {
+          desfaseInternetMs = horaRealMs - Date.now();
+        }
+      }
+    } catch (e) {
+      // Si falla internet o está offline, desfaseInternetMs se queda en 0 y usa la hora del PC
+      console.warn("Usando hora local del dispositivo");
+    }
+  }
+
+  function obtenerHoraActualFormateada() {
+    let fechaReal = new Date(Date.now() + desfaseInternetMs);
+    return fechaReal.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 
 
   function iniciarPausar() {
     if (!intervalo) {
+      if (acumuladoTramo === 0 && !horaInicioTramo) horaInicioTramo = obtenerHoraActualFormateada();
       inicio = Date.now();
       intervalo = setInterval(actualizar, 50);
     } else {
@@ -1059,14 +1097,18 @@
     if (esTrabajo) { totalA += duracionTramo; }
     else { totalB += duracionTramo; }
 
-    registros.push({ 
-      numero: numeroVuelta, 
-      tipo: categoria, 
-      duracionFormateada: formatear(duracionTramo), 
-      segundos: (duracionTramo / 1000).toFixed(2) 
-    });
+let horaReg = horaInicioTramo || obtenerHoraActualFormateada();
+registros.push({ 
+  numero: numeroVuelta, 
+  tipo: categoria, 
+  horaInicio: horaReg,
+  duracionFormateada: formatear(duracionTramo), 
+  segundos: (duracionTramo / 1000).toFixed(2) 
+});
 
-    numeroVuelta++; acumuladoTramo = 0; inicio = ahora;
+numeroVuelta++; acumuladoTramo = 0; inicio = ahora;
+horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
+
        
     redibujarHistorialYTotalesHoy();
     sincronizarEstadoVisual();
@@ -1146,7 +1188,7 @@
   function reiniciar() {
     if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Seguro que quieres borrar los tiempos actuales de hoy?")) return;
     clearInterval(intervalo);
-    intervalo = null; inicio = 0; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1; registros = [];
+    intervalo = null; inicio = 0; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1; registros = []; horaInicioTramo = "";
     localStorage.removeItem('cronometro_trabajo_descanso');
     document.getElementById('display-actual').innerText = '00:00.00';
     document.getElementById('total-A').innerText = '00:00.00';
@@ -2062,7 +2104,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
         let maxIgnoradasGuardado = localStorage.getItem('max_ignoradas_crono');
         if (maxIgnoradasGuardado !== null) document.getElementById('input-max-ignoradas').value = maxIgnoradasGuardado;
         if (minPausaGuardado !== null) document.getElementById('input-min-pausa').value = minPausaGuardado;
-        restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();cambiarIdiomaApp();
+        restaurarEstado(); actualizarSelectorSemanas(); inicializarPanelGeneral();cambiarIdiomaApp();sincronizarHoraInternet();
   });
 
   function abrirGuia() {
