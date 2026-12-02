@@ -1240,44 +1240,23 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     });
   }
 
-  function descargarExcel() {
-    if (intervalo) iniciarPausar();
-    let regExport = [...registros];
-
-    // Obtiene los totales reales descontando las pausas ignoradas
-    let { trabSum: expA, pausaSum: expB } = calcularTotalesFiltradosHoy(acumuladoTramo);
-
-    if (acumuladoTramo > 0) {
-      let esTrabajo = (numeroVuelta % 2 !== 0);
-      regExport.push({
-        numero: numeroVuelta,
-        tipo: esTrabajo ? 'Trabajo' : 'Pausa',
-        duracionFormateada: formatear(acumuladoTramo),
-        segundos: (acumuladoTramo / 1000).toFixed(2)
-      });
-    }
-
-    if (regExport.length === 0) {
-      alert("No hay tiempos registrados para descargar.");
-      return;
-    }
-
-    let csv = "\uFEFFTramo,Tipo,Tiempo (MM:SS.cc),Segundos Totales\n";
-    regExport.forEach(r => {
-      csv += `${r.numero},${r.tipo},${r.duracionFormateada},${r.segundos}\n`;
+   function descargarExcel() {
+    if (registros.length === 0) { alert("No hay vueltas registradas para exportar."); return; }
+    let csv = "\uFEFFTramo;Categoria;Hora Inicio;Tiempo;Segundos Totales\n";
+    registros.forEach(r => {
+      let hora = r.horaInicio || "";
+      csv += `${r.numero};${r.tipo};${hora};${r.duracionFormateada};${r.segundos.replace('.', ',')}\n`;
     });
+    csv += `\nRESUMEN TOTAL;;;\nTrabajo Total;;${formatear(totalA)};${(totalA / 1000).toFixed(2).replace('.', ',')}\nPausa Total;;${formatear(totalB)};${(totalB / 1000).toFixed(2).replace('.', ',')}\n`;
 
-    csv += `\nRESUMEN TOTAL,,,\n`;
-    csv += `Total Trabajo,,${formatear(expA)},${(expA / 1000).toFixed(2)}\n`;
-    csv += `Total Pausa,,${formatear(expB)},${(expB / 1000).toFixed(2)}\n`;
-
+    let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     let link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    link.download = `Tiempos_Trabajo_Pausa_${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(link);
+    let fecha = new Date(Date.now() + desfaseInternetMs).toISOString().slice(0, 10);
+    link.href = URL.createObjectURL(blob);
+    link.download = `registro_tiempos_${fecha}.csv`;
     link.click();
-    document.body.removeChild(link);
   }
+
 
 
     function parsearTiempoASegundos(textoTiempo) {
@@ -1296,8 +1275,8 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     return NaN;
   }
 
-  function cargarExcel(event) {
-    let archivo = event.target.files.item(0);
+    function cargarExcel(event) {
+    let archivo = event.target.files[0];
     if (!archivo) return;
     if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Reemplazar los tiempos actuales con los del archivo?")) { event.target.value = ""; return; }
 
@@ -1306,29 +1285,36 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
       let lineas = e.target.result.replace(/^\uFEFF/, '').split(/\r?\n/);
       let nuevos = [], nA = 0, nB = 0;
 
+      // Detectar si el archivo tiene la nueva columna "Hora Inicio" (5 columnas) o es formato antiguo (4 columnas)
+      let cabecera = lineas[0] || "";
+      let tieneColumnaHora = cabecera.toLowerCase().includes("hora inicio");
+
       for (let i = 1; i < lineas.length; i++) {
-        let linea = lineas.at(i).trim();
+        let linea = lineas[i].trim();
         if (!linea || linea.startsWith("RESUMEN TOTAL")) break;
         let cols = linea.split(linea.includes(';') ? ';' : ',');
+
         if (cols.length >= 3) {
-          let num = parseInt(cols.at(0).trim());
-          let tipo = cols.at(1).trim();
-          let tFmt = cols.at(2).trim();
-          
-          // Prioriza leer el tiempo formateado (MM:SS) y, si falla, usa la columna de segundos
+          let num = parseInt(cols[0].trim());
+          let tipo = cols[1].trim();
+          let horaInicio = tieneColumnaHora ? cols[2].trim() : "";
+          let tFmt = tieneColumnaHora ? (cols[3] || "").trim() : cols[2].trim();
+          let segCol = tieneColumnaHora ? (cols[4] || "") : (cols[3] || "");
+
           let seg = parsearTiempoASegundos(tFmt);
-          if (isNaN(seg) && cols.length >= 4) {
-            seg = parseFloat(cols.at(3).trim().replace(',', '.'));
+          if (isNaN(seg) && segCol) {
+            seg = parseFloat(segCol.trim().replace(',', '.'));
           }
 
           if (!isNaN(num) && (tipo === 'Trabajo' || tipo === 'Pausa' || tipo === 'Descanso') && !isNaN(seg)) {
             let tipoNormalizado = (tipo === 'Descanso') ? 'Pausa' : tipo;
             let ms = Math.round(seg * 1000);
             if (tipoNormalizado === 'Trabajo') nA += ms; else nB += ms;
-            
+
             nuevos.push({ 
               numero: num, 
               tipo: tipoNormalizado, 
+              horaInicio: horaInicio,
               duracionFormateada: formatear(ms), 
               segundos: (ms / 1000).toFixed(2) 
             });
@@ -1337,8 +1323,8 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
       }
       if (nuevos.length === 0) { alert("No se encontraron tramos válidos."); event.target.value = ""; return; }
 
-      clearInterval(intervalo); intervalo = null; inicio = 0; acumuladoTramo = 0;
-      totalA = nA; totalB = nB; registros = nuevos; numeroVuelta = registros.at(-1).numero + 1;
+      clearInterval(intervalo); intervalo = null; inicio = 0; acumuladoTramo = 0; horaInicioTramo = "";
+      totalA = nA; totalB = nB; registros = nuevos; numeroVuelta = registros[registros.length - 1].numero + 1;
       document.getElementById('display-actual').innerText = '00:00.00';
       redibujarHistorialYTotalesHoy();
       sincronizarEstadoVisual();
@@ -1347,6 +1333,7 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     };
     lector.readAsText(archivo, 'UTF-8');
   }
+
 
 
   function obtenerLunesDeSemana(fechaISO) {
