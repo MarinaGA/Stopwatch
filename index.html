@@ -1240,14 +1240,14 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     });
   }
 
-   function descargarExcel() {
+  function descargarExcel() {
     if (registros.length === 0) { alert("No hay vueltas registradas para exportar."); return; }
-    let csv = "\uFEFFTramo;Categoria;Hora Inicio;Tiempo;Segundos Totales\n";
+    let csv = "\uFEFFsep=;\nTramo;Categoria;Hora Inicio;Tiempo;Segundos Totales\n";
     registros.forEach(r => {
       let hora = r.horaInicio || "";
       csv += `${r.numero};${r.tipo};${hora};${r.duracionFormateada};${r.segundos.replace('.', ',')}\n`;
     });
-    csv += `\nRESUMEN TOTAL;;;\nTrabajo Total;;${formatear(totalA)};${(totalA / 1000).toFixed(2).replace('.', ',')}\nPausa Total;;${formatear(totalB)};${(totalB / 1000).toFixed(2).replace('.', ',')}\n`;
+    csv += `\nRESUMEN TOTAL;;;;\nTrabajo Total;;;${formatear(totalA)};${(totalA / 1000).toFixed(2).replace('.', ',')}\nPausa Total;;;${formatear(totalB)};${(totalB / 1000).toFixed(2).replace('.', ',')}\n`;
 
     let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     let link = document.createElement("a");
@@ -1275,7 +1275,7 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     return NaN;
   }
 
-    function cargarExcel(event) {
+  function cargarExcel(event) {
     let archivo = event.target.files[0];
     if (!archivo) return;
     if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Reemplazar los tiempos actuales con los del archivo?")) { event.target.value = ""; return; }
@@ -1283,9 +1283,12 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     let lector = new FileReader();
     lector.onload = function(e) {
       let lineas = e.target.result.replace(/^\uFEFF/, '').split(/\r?\n/);
-      let nuevos = [], nA = 0, nB = 0;
+      // Si la primera línea es "sep=;", la eliminamos antes de leer la cabecera
+      if (lineas[0] && lineas[0].trim().toLowerCase().startsWith("sep=")) {
+        lineas.shift();
+      }
 
-      // Detectar si el archivo tiene la nueva columna "Hora Inicio" (5 columnas) o es formato antiguo (4 columnas)
+      let nuevos = [], nA = 0, nB = 0;
       let cabecera = lineas[0] || "";
       let tieneColumnaHora = cabecera.toLowerCase().includes("hora inicio");
 
@@ -1333,6 +1336,7 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     };
     lector.readAsText(archivo, 'UTF-8');
   }
+
 
 
 
