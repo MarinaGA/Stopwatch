@@ -59,10 +59,18 @@
   #modal-guia ul { list-style-type: disc !important; padding-left: 20px !important; margin: 0 0 14px 0 !important; max-height: none !important; overflow: visible !important; background: none !important; border: none !important; outline: none !important; }
   #modal-guia li { background: none !important; border: none !important; outline: none !important; padding: 0 !important; margin-bottom: 6px !important; display: list-item !important; border-radius: 0 !important; box-shadow: none !important; }
   #modal-guia li * { background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; }
+  /* CLAUDE: aviso de 90 minutos y registro de paradas */
+  #aviso-racha { display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9000; background: #fbbf24; color: #111; font-weight: bold; padding: 14px 24px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.6); cursor: pointer; }
+  #caja-log { background: #1e1e1e; border: 1px solid #2e2e2e; border-radius: 10px; padding: 10px 14px; text-align: left; font-size: 0.88em; color: #bbb; }
+  #caja-log summary { cursor: pointer; font-weight: bold; }
+  #lista-log { max-height: 180px; overflow-y: auto; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  #lista-log div { padding: 4px 0; border-bottom: 1px solid #2a2a2a; }
 
 </style>
 </head>
 <body>
+
+  <div id="aviso-racha" onclick="this.style.display='none'" role="alert"></div> <!-- CLAUDE -->
 
   <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px;">
   <select id="selector-idioma" onchange="cambiarIdiomaApp()" style="background: #222; color: #ddd; border: 1px solid #444; padding: 5px 10px; font-size: 0.85em; border-radius: 20px; cursor: pointer;">
@@ -109,7 +117,22 @@
       <button onclick="descargarExcel()" style="background-color: #1d6f42;" class="btn-archivo">📥 Exportar CSV</button>
       <button onclick="document.getElementById('input-excel').click()" style="background-color: #3a3a3a; border: 1px solid #555;" class="btn-archivo">📤 Importar CSV</button>
       <input type="file" id="input-excel" accept=".csv" style="display: none;" onchange="cargarExcel(event)">
+      <!-- CLAUDE: descarga automática al cerrar el día -->
+      <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85em; color: #999;">
+        <span id="lbl-auto-descarga">Descargar al cerrar</span>
+        <select id="auto-descarga" onchange="localStorage.setItem('auto_descarga_crono', this.value); this.blur()" style="background: #2c2c2c; color: white; border: 1px solid #555; padding: 5px 8px; border-radius: 6px;">
+          <option value="no">No</option>
+          <option value="si">Sí</option>
+        </select>
+      </label>
     </div>
+
+    <!-- CLAUDE: registro de paradas -->
+    <details id="caja-log">
+      <summary><span id="lbl-paradas">🛑 Registro de paradas</span> (<span id="num-paradas">0</span>)</summary>
+      <div id="lista-log"></div>
+      <button id="btn-borrar-log" onclick="borrarLogParadas()" class="btn-mini" style="background: #3a3a3a; border: 1px solid #555;">Borrar registro</button>
+    </details>
 
     
 <div id="panel-semanal">
@@ -476,7 +499,8 @@
       estaSemana: 'Esta semana',
       diaActivo: 'día activo',
       diasActivos: 'días activos',
-      porDia: '/ día'
+      porDia: '/ día',
+      autoDescarga: 'Descargar al cerrar', si: 'Sí', no: 'No', paradas: '🛑 Registro de paradas', borrarLog: 'Borrar registro', avisoRacha: '☕ Llevas 90 minutos seguidos de trabajo. Haz una pausa.' // CLAUDE
     },
     en: {
       locale: 'en-US',
@@ -529,7 +553,8 @@
       estaSemana: 'This week',
       diaActivo: 'active day',
       diasActivos: 'active days',
-      porDia: '/ day'
+      porDia: '/ day',
+      autoDescarga: 'Download on close', si: 'Yes', no: 'No', paradas: '🛑 Stop log', borrarLog: 'Clear log', avisoRacha: '☕ 90 minutes of continuous work. Take a break.' // CLAUDE
     },
     pt: {
       locale: 'pt-PT',
@@ -582,7 +607,8 @@
       estaSemana: 'Esta semana',
       diaActivo: 'dia ativo',
       diasActivos: 'dias ativos',
-      porDia: '/ dia'
+      porDia: '/ dia',
+      autoDescarga: 'Descarregar ao fechar', si: 'Sim', no: 'Não', paradas: '🛑 Registo de paragens', borrarLog: 'Limpar registo', avisoRacha: '☕ 90 minutos seguidos de trabalho. Faça uma pausa.' // CLAUDE
     },
     fr: {
       locale: 'fr-FR',
@@ -635,7 +661,8 @@
       estaSemana: 'Cette semaine',
       diaActivo: 'jour actif',
       diasActivos: 'jours actifs',
-      porDia: '/ jour'
+      porDia: '/ jour',
+      autoDescarga: 'Télécharger à la clôture', si: 'Oui', no: 'Non', paradas: '🛑 Journal des arrêts', borrarLog: 'Effacer le journal', avisoRacha: '☕ 90 minutes de travail continu. Faites une pause.' // CLAUDE
     }
   };
 
@@ -775,6 +802,101 @@
   let inicio = 0, acumuladoTramo = 0, intervalo = null;
   let totalA = 0, totalB = 0, numeroVuelta = 1;
   let registros = [], pipWindow = null;
+
+  // CLAUDE: ---------- blindaje, registro de paradas y aviso de 90 min ----------
+  const MAX_HUECO_MS = 2 * 60000;        // CLAUDE: si la página vuelve antes de esto, el reloj sigue solo
+  const LIMITE_RACHA_MS = 90 * 60000;    // CLAUDE
+  const CLAVE_LOG = 'log_paradas_crono'; // CLAUDE
+  let liberarBloqueo = null, restaurandoCopia = false, rachaAvisada = false, ctxAudio = null; // CLAUDE
+
+  function tramoEnCurso() { // CLAUDE
+    return intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
+  }
+
+  function arrancarReloj() { // CLAUDE
+    inicio = Date.now();
+    intervalo = setInterval(actualizar, 50);
+    // Mientras corre se mantiene un bloqueo: el navegador evita suspender la pestaña
+    if (navigator.locks && !liberarBloqueo) {
+      let espera = new Promise(res => liberarBloqueo = res);
+      navigator.locks.request('focustimer_corriendo', { mode: 'shared' }, () => espera).catch(() => {});
+    }
+  }
+
+  function pararReloj() { // CLAUDE
+    clearInterval(intervalo);
+    intervalo = null;
+    if (liberarBloqueo) { liberarBloqueo(); liberarBloqueo = null; }
+  }
+
+  function registrarParada(motivo, cuandoMs) { // CLAUDE
+    let log = JSON.parse(localStorage.getItem(CLAVE_LOG) || '[]');
+    log.push({ cuando: (cuandoMs || Date.now()) + desfaseInternetMs, motivo });
+    localStorage.setItem(CLAVE_LOG, JSON.stringify(log.slice(-100)));
+    pintarLogParadas();
+  }
+
+  function pintarLogParadas() { // CLAUDE
+    let log = JSON.parse(localStorage.getItem(CLAVE_LOG) || '[]');
+    document.getElementById('num-paradas').innerText = log.length;
+    let lista = document.getElementById('lista-log');
+    lista.innerHTML = '';
+    log.slice().reverse().forEach(p => {
+      let fila = document.createElement('div');
+      fila.textContent = `${new Date(p.cuando).toLocaleString(getLang().locale)} — ${p.motivo}`;
+      lista.appendChild(fila);
+    });
+  }
+
+  function borrarLogParadas() { // CLAUDE
+    if (!confirm("¿Borrar el registro de paradas?")) return;
+    localStorage.removeItem(CLAVE_LOG);
+    pintarLogParadas();
+  }
+
+  function prepararAudio() { // CLAUDE: el navegador solo deja sonar tras un clic o una tecla
+    try {
+      if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxAudio.state === 'suspended') ctxAudio.resume();
+    } catch (e) {}
+  }
+
+  function sonarAviso() { // CLAUDE: dos notas suaves
+    prepararAudio();
+    if (!ctxAudio) return;
+    [660, 880].forEach((frecuencia, i) => {
+      let osc = ctxAudio.createOscillator(), vol = ctxAudio.createGain();
+      let t0 = ctxAudio.currentTime + i * 0.35;
+      osc.frequency.value = frecuencia;
+      vol.gain.setValueAtTime(0.001, t0);
+      vol.gain.exponentialRampToValueAtTime(0.12, t0 + 0.05);
+      vol.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6);
+      osc.connect(vol).connect(ctxAudio.destination);
+      osc.start(t0); osc.stop(t0 + 0.65);
+    });
+  }
+
+  function comprobarRacha(esTrabajo, rachaMs) { // CLAUDE
+    let aviso = document.getElementById('aviso-racha');
+    let superado = esTrabajo && rachaMs >= LIMITE_RACHA_MS;
+    if (esTrabajo && rachaMs < LIMITE_RACHA_MS) rachaAvisada = false;
+    if (!superado) aviso.style.display = 'none';
+    else if (!rachaAvisada) {
+      rachaAvisada = true;
+      aviso.innerText = getLang().avisoRacha;
+      aviso.style.display = 'block';
+      sonarAviso();
+    }
+    if (pipWindow && !pipWindow.closed) pipWindow.document.body.style.background = superado ? '#5a4300' : '#121212';
+  }
+
+  function soltarFoco(e) { // CLAUDE: un botón con foco se "pulsaría" con Enter o Espacio
+    let el = e.target.closest ? e.target.closest('button, summary') : null;
+    if (el) el.blur();
+  }
+  document.addEventListener('click', soltarFoco);           // CLAUDE
+  document.addEventListener('pointerdown', prepararAudio);  // CLAUDE
+  document.addEventListener('keydown', prepararAudio);      // CLAUDE
 
   function formatear(ms, sinCentesimas = false) {
     let horas = Math.floor(ms / 3600000);
@@ -975,6 +1097,7 @@
     }
 
     actualizarStatsHoy(tramoActual);
+    comprobarRacha(esTrabajo, rachaDisplayMs); // CLAUDE
   }
 
 
@@ -1002,11 +1125,14 @@
       if (pDisp && !intervalo) pDisp.innerText = formatear(acumuladoTramo, true);
     }
     if (!intervalo) actualizarStatsHoy(acumuladoTramo);
+    if (!esTrabajo || (!intervalo && acumuladoTramo === 0)) document.getElementById('aviso-racha').style.display = 'none'; // CLAUDE
   }
 
-  function guardarEstado() {
-    let tramoActual = intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
-    let estado = { totalA, totalB, numeroVuelta, acumuladoTramo: tramoActual, registros, horaInicioTramo };
+  function guardarEstado(cierreLimpio = false) { // CLAUDE
+    if (restaurandoCopia) return; // CLAUDE: no pisar la copia recién restaurada al recargar
+    let tramoActual = tramoEnCurso(); // CLAUDE
+    let estado = { totalA, totalB, numeroVuelta, acumuladoTramo: tramoActual, registros, horaInicioTramo,
+      corriendo: !!intervalo, ultimoGuardado: Date.now(), cierreLimpio }; // CLAUDE
     localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(estado));
   }
 
@@ -1038,8 +1164,19 @@
       horaInicioTramo = e.horaInicioTramo || "";
 
       document.getElementById('display-actual').innerText = formatear(acumuladoTramo);
+      // CLAUDE: estaba corriendo cuando desapareció la página
+      if (e.corriendo) {
+        let hueco = Date.now() - e.ultimoGuardado;
+        let reanudar = hueco >= 0 && hueco < MAX_HUECO_MS;
+        let motivo = e.cierreLimpio ? 'Página cerrada o recargada'
+          : document.wasDiscarded ? 'El navegador descartó la pestaña para ahorrar memoria'
+          : 'Cierre sin aviso (fallo, apagado o pestaña descartada)';
+        registrarParada(motivo + (reanudar ? ' (reanudado solo)' : ' (queda en pausa)'), e.ultimoGuardado);
+        if (reanudar) { acumuladoTramo += hueco; arrancarReloj(); }
+      }
       redibujarHistorialYTotalesHoy();
       sincronizarEstadoVisual();
+      guardarEstado(); // CLAUDE
     } catch (err) {
       console.error("Error restaurando:", err);
     }
@@ -1051,15 +1188,17 @@
   let horaInicioTramo = "";
 
   async function sincronizarHoraInternet() {
+    if (!location.protocol.startsWith('http')) return; // CLAUDE: abierto como archivo, se usa la hora del PC
     try {
-      // Consulta gratuita y sin clave para obtener la hora real según tu IP/zona
-      let resp = await fetch('https://timeapi.io');
-      if (resp.ok) {
-        let data = await resp.json();
-        let horaRealMs = new Date(data.dateTime).getTime();
-        if (!isNaN(horaRealMs)) {
-          desfaseInternetMs = horaRealMs - Date.now();
-        }
+      // CLAUDE: cabecera Date del propio servidor (mismo origen, sin CORS)
+      let antes = Date.now();
+      let resp = await fetch(location.pathname + '?t=' + antes, { method: 'HEAD', cache: 'no-store' });
+      let local = (antes + Date.now()) / 2;
+      let cabecera = Date.parse(resp.headers.get('Date'));
+      if (!isNaN(cabecera)) {
+        let edad = (parseInt(resp.headers.get('Age')) || 0) * 1000; // CLAUDE: respuesta servida desde caché
+        let a = cabecera + 500, b = a + edad;
+        desfaseInternetMs = (Math.abs(a - local) <= Math.abs(b - local) ? a : b) - local;
       }
     } catch (e) {
       // Si falla internet o está offline, desfaseInternetMs se queda en 0 y usa la hora del PC
@@ -1073,15 +1212,14 @@
   }
 
 
-  function iniciarPausar() {
+  function iniciarPausar(motivo = 'Botón ⏸') { // CLAUDE
     if (!intervalo) {
       if (acumuladoTramo === 0 && !horaInicioTramo) horaInicioTramo = obtenerHoraActualFormateada();
-      inicio = Date.now();
-      intervalo = setInterval(actualizar, 50);
+      arrancarReloj(); // CLAUDE
     } else {
       acumuladoTramo += Date.now() - inicio;
-      clearInterval(intervalo);
-      intervalo = null;
+      pararReloj(); // CLAUDE
+      registrarParada(motivo); // CLAUDE
     }
     sincronizarEstadoVisual();
     guardarEstado();
@@ -1179,9 +1317,10 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
 
 
   function reiniciar() {
-    if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Seguro que quieres borrar los tiempos actuales de hoy?")) return;
-    clearInterval(intervalo);
-    intervalo = null; inicio = 0; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1; registros = []; horaInicioTramo = "";
+    if ((registros.length > 0 || tramoEnCurso() > 0) && !confirm("¿Seguro que quieres borrar los tiempos actuales de hoy?")) return; // CLAUDE: también avisa en el primer tramo
+    if (intervalo) registrarParada('Reiniciar'); // CLAUDE
+    pararReloj(); // CLAUDE
+    inicio = 0; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1; registros = []; horaInicioTramo = "";
     localStorage.removeItem('cronometro_trabajo_descanso');
     document.getElementById('display-actual').innerText = '00:00.00';
     document.getElementById('total-A').innerText = '00:00.00';
@@ -1225,29 +1364,130 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
         <button id="pip-switch">Cambiar</button>
       </div>`;
 
-    pipWindow.document.getElementById('pip-play').onclick = () => iniciarPausar();
+    pipWindow.document.getElementById('pip-play').onclick = () => iniciarPausar('Botón ⏸ de la mini ventana'); // CLAUDE
+    pipWindow.document.addEventListener('click', soltarFoco); // CLAUDE
     pipWindow.document.getElementById('pip-switch').onclick = () => cambiarVuelta();
     pipWindow.document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') { e.preventDefault(); (!intervalo && acumuladoTramo === 0) ? iniciarPausar() : cambiarVuelta(); }
-      else if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); iniciarPausar(); }
+      if (['Space', 'Enter', 'NumpadEnter'].includes(e.code)) e.preventDefault(); // CLAUDE
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; // CLAUDE: tecla mantenida o atajo
+      if (e.code === 'Space') { (!intervalo && acumuladoTramo === 0) ? iniciarPausar() : cambiarVuelta(); }
+      else if (e.code === 'Enter' || e.code === 'NumpadEnter') { iniciarPausar('Tecla Enter en la mini ventana'); } // CLAUDE
     });
   }
 
-  function descargarExcel() {
-    if (registros.length === 0) { alert("No hay vueltas registradas para exportar."); return; }
-    let csv = "\uFEFFsep=;\nTramo;Categoria;Hora Inicio;Tiempo;Segundos Totales\n";
-    registros.forEach(r => {
-      let hora = r.horaInicio || "";
-      csv += `${r.numero};${r.tipo};${hora};${r.duracionFormateada};${r.segundos}\n`;
+  // CLAUDE: tramos cerrados más el que está en curso
+  function filasDeHoy() {
+    let filas = registros.map(r => ({ ...r }));
+    let actual = tramoEnCurso();
+    if (actual > 0) {
+      filas.push({ numero: numeroVuelta, tipo: (numeroVuelta % 2 !== 0) ? 'Trabajo' : 'Pausa', horaInicio: horaInicioTramo,
+        duracionFormateada: formatear(actual), segundos: (actual / 1000).toFixed(2) });
+    }
+    return filas;
+  }
+
+  function sumarFilas(filas, tipo) { // CLAUDE
+    return filas.filter(f => f.tipo === tipo).reduce((s, f) => s + Math.round(parseFloat(f.segundos) * 1000), 0);
+  }
+
+  // CLAUDE: detalle completo de cada día cerrado (entra en la copia .json)
+  const CLAVE_DETALLE = 'detalle_dias_crono';
+
+  function leerDetalle() { // CLAUDE
+    return JSON.parse(localStorage.getItem(CLAVE_DETALLE) || '{}');
+  }
+
+  // CLAUDE: se llama ANTES de actualizar el resumen semanal. Devuelve false si no cabe
+  function guardarDetalle(fechaISO, filas, sumar) {
+    let detalle = leerDetalle();
+    let existia = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]').some(d => d.fechaISO === fechaISO);
+    let previo = sumar ? detalle[fechaISO] : null;
+    let todas = (previo ? previo.filas : []).concat(filas).map((f, i) => ({ ...f, numero: i + 1 }));
+    // parcial: parte del día se guardó antes de que existiera el detalle
+    let parcial = previo ? previo.parcial : (sumar && existia);
+    detalle[fechaISO] = { filas: todas, parcial };
+    try {
+      localStorage.setItem(CLAVE_DETALLE, JSON.stringify(detalle));
+      return true;
+    } catch (e) {
+      alert("No se ha podido guardar el detalle (almacenamiento del navegador lleno).");
+      return false;
+    }
+  }
+
+  function marcarIgnoradas(filas) { // CLAUDE: apunta qué pausas cortas no contaron ese día
+    let umbralMs = (parseFloat(document.getElementById('input-min-pausa').value) || 0) * 60000;
+    let maximo = parseInt(document.getElementById('input-max-ignoradas').value);
+    if (isNaN(maximo)) maximo = 10;
+    let n = 0;
+    return filas.map(f => {
+      let ignorada = f.tipo === 'Pausa' && umbralMs > 0 && Math.round(parseFloat(f.segundos) * 1000) <= umbralMs && n < maximo;
+      if (ignorada) n++;
+      return { ...f, ignorada };
     });
-    csv += `\nRESUMEN TOTAL;;;;\nTrabajo Total;;;${formatear(totalA)};${(totalA / 1000).toFixed(2)}\nPausa Total;;;${formatear(totalB)};${(totalB / 1000).toFixed(2)}\n`;
+  }
+
+  function recuperarDia(fechaISO) { // CLAUDE
+    let dia = leerDetalle()[fechaISO];
+    if (!dia) {
+      if (confirm("De este día no hay detalle guardado. ¿Descargar una reconstrucción APROXIMADA?")) reconstruirDia(fechaISO);
+      return;
+    }
+    if (dia.parcial) alert("Parte de este día se guardó sin detalle: el archivo solo lleva los tramos guardados.");
+    descargarFilasCSV(dia.filas, sumarFilas(dia.filas, 'Trabajo'), sumarFilas(dia.filas, 'Pausa'), `registro_tiempos_${fechaISO}.csv`);
+  }
+
+  function descargarExcel() {
+    // CLAUDE: incluye el bloque en curso en las filas y en los totales
+    let filas = filasDeHoy();
+    let sumaA = sumarFilas(filas, 'Trabajo'), sumaB = sumarFilas(filas, 'Pausa');
+    if (filas.length === 0) { alert("No hay vueltas registradas para exportar."); return; }
+    let fecha = new Date(Date.now() + desfaseInternetMs).toISOString().slice(0, 10);
+    descargarFilasCSV(filas, sumaA, sumaB, `registro_tiempos_${fecha}.csv`);
+  }
+
+  function descargarFilasCSV(filas, sumaA, sumaB, nombre) { // CLAUDE
+    let conMarca = filas.some(f => f.ignorada); // CLAUDE
+    let csv = "\uFEFFsep=;\nTramo;Categoria;Hora Inicio;Tiempo;Segundos Totales" + (conMarca ? ";Ignorada" : "") + "\n"; // CLAUDE
+    filas.forEach(r => {
+      let hora = r.horaInicio || "";
+      csv += `${r.numero};${r.tipo};${hora};${r.duracionFormateada};${r.segundos}${conMarca ? (r.ignorada ? ';Sí' : ';') : ''}\n`; // CLAUDE
+    });
+    csv += `\nRESUMEN TOTAL;;;;\nTrabajo Total;;;${formatear(sumaA)};${(sumaA / 1000).toFixed(2)}\nPausa Total;;;${formatear(sumaB)};${(sumaB / 1000).toFixed(2)}\n`; // CLAUDE
 
     let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     let link = document.createElement("a");
-    let fecha = new Date(Date.now() + desfaseInternetMs).toISOString().slice(0, 10);
     link.href = URL.createObjectURL(blob);
-    link.download = `registro_tiempos_${fecha}.csv`;
+    link.download = nombre; // CLAUDE
     link.click();
+  }
+
+  // CLAUDE: rehace un día a partir del resumen semanal (aproximado: el resumen solo guarda totales)
+  function repartir(totalMs, partes) { // CLAUDE: trozos iguales en centésimas, sin perder ninguna
+    let cs = Math.round(totalMs / 10), base = Math.floor(cs / partes);
+    return Array.from({ length: partes }, (_, i) => (base + (i < cs - base * partes ? 1 : 0)) * 10);
+  }
+
+  function reconstruirDia(fechaISO) { // CLAUDE
+    let dia = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]').find(d => d.fechaISO === fechaISO);
+    if (!dia) return;
+    let nPausas = dia.descansoMs > 0 ? Math.max(1, dia.numPausas || 0) : 0;
+    let nTrabajo = dia.trabajoMs > 0 ? nPausas + 1 : 0;
+    let maximo = Math.min(dia.maxBloqueMs || 0, dia.trabajoMs);
+    let resto = dia.trabajoMs - maximo;
+
+    let trabajos = [];
+    if (nTrabajo > 1 && resto > 0 && resto / (nTrabajo - 1) <= maximo) trabajos = [maximo, ...repartir(resto, nTrabajo - 1)];
+    else if (nTrabajo > 0) trabajos = (resto === 0 && nPausas <= 1) ? [dia.trabajoMs] : repartir(dia.trabajoMs, nTrabajo);
+    let pausas = nPausas > 0 ? repartir(dia.descansoMs, nPausas) : [];
+
+    let filas = [];
+    const anadir = (tipo, ms) => filas.push({ numero: filas.length + 1, tipo, horaInicio: '', duracionFormateada: formatear(ms), segundos: (ms / 1000).toFixed(2) });
+    for (let i = 0; i < Math.max(trabajos.length, pausas.length); i++) {
+      if (i < trabajos.length) anadir('Trabajo', trabajos[i]);
+      if (i < pausas.length) anadir('Pausa', pausas[i]);
+    }
+    descargarFilasCSV(filas, dia.trabajoMs, dia.descansoMs, `registro_tiempos_${fechaISO}_reconstruido.csv`);
   }
 
 
@@ -1272,7 +1512,7 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
   function cargarExcel(event) {
     let archivo = event.target.files[0];
     if (!archivo) return;
-    if ((registros.length > 0 || acumuladoTramo > 0) && !confirm("¿Reemplazar los tiempos actuales con los del archivo?")) { event.target.value = ""; return; }
+    if ((registros.length > 0 || tramoEnCurso() > 0) && !confirm("¿Reemplazar los tiempos actuales con los del archivo?")) { event.target.value = ""; return; } // CLAUDE
 
     let lector = new FileReader();
     lector.onload = function(e) {
@@ -1320,7 +1560,8 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
       }
       if (nuevos.length === 0) { alert("No se encontraron tramos válidos."); event.target.value = ""; return; }
 
-      clearInterval(intervalo); intervalo = null; inicio = 0; acumuladoTramo = 0; horaInicioTramo = "";
+      if (intervalo) registrarParada('Importar CSV'); // CLAUDE
+      pararReloj(); inicio = 0; acumuladoTramo = 0; horaInicioTramo = ""; // CLAUDE
       totalA = nA; totalB = nB; registros = nuevos; numeroVuelta = registros[registros.length - 1].numero + 1;
       document.getElementById('display-actual').innerText = '00:00.00';
       redibujarHistorialYTotalesHoy();
@@ -1369,14 +1610,17 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
   }
 
   function guardarDiaEnSemana() {
-if (intervalo) iniciarPausar();
+if (intervalo) iniciarPausar('Cerrar Día'); // CLAUDE
 let { trabSum: finalA, pausaSum: finalB, pausasValidas: pausas, maxBloqueTrab: maxBloque } = calcularTotalesFiltradosHoy(acumuladoTramo);
 if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para guardar."); return; }
+    if (document.getElementById('auto-descarga').value === 'si') descargarExcel(); // CLAUDE: antes de vaciar
 
     let hoyISO = new Date().toISOString().slice(0, 10);
+    if (!guardarDetalle(hoyISO, marcarIgnoradas(filasDeHoy()), true)) return; // CLAUDE: si no cabe, no se vacía el día
     guardarRegistroEnHistorial(hoyISO, finalA, finalB, maxBloque, pausas, true);
 
     registros = []; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1;
+    horaInicioTramo = ""; // CLAUDE: no heredar la hora del último tramo
     localStorage.removeItem('cronometro_trabajo_descanso');
     document.getElementById('display-actual').innerText = '00:00.00';
     document.getElementById('total-A').innerText = '00:00.00';
@@ -1402,6 +1646,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
         let tieneColumnaHora = cabecera.toLowerCase().includes("hora inicio");
 
         let trabMs = 0, descMs = 0, maxBloque = 0, pausas = 0;
+        let filas = []; // CLAUDE
 
         for (let i = 1; i < lineas.length; i++) {
           let linea = lineas.at(i).trim();
@@ -1409,16 +1654,21 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
           let cols = linea.split(linea.includes(';') ? ';' : ',');
           if (cols.length >= 3) {
             let tipo = cols.at(1).trim();
-            let tFmt = cols.at(2).trim();
+            let colTiempo = tieneColumnaHora ? 3 : 2; // CLAUDE: antes leía la hora de inicio como duración
+            let tFmt = (cols[colTiempo] || "").trim(); // CLAUDE
 
             // Prioriza leer el tiempo formateado y, si falla, usa los segundos
             let seg = parsearTiempoASegundos(tFmt);
-            if (isNaN(seg) && cols.length >= 4) {
-              seg = parseFloat(cols.at(3).trim().replace(',', '.'));
+            if (isNaN(seg) && cols[colTiempo + 1]) { // CLAUDE
+              seg = parseFloat(cols[colTiempo + 1].trim().replace(',', '.')); // CLAUDE
             }
 
             if (!isNaN(seg)) {
               let ms = Math.round(seg * 1000);
+              if (['Trabajo', 'Pausa', 'Descanso'].includes(tipo)) { // CLAUDE
+                filas.push({ tipo: tipo === 'Trabajo' ? 'Trabajo' : 'Pausa', horaInicio: tieneColumnaHora ? cols[2].trim() : "",
+                  duracionFormateada: formatear(ms), segundos: (ms / 1000).toFixed(2) });
+              }
               if (tipo === 'Trabajo') {
                 trabMs += ms;
                 if (ms > maxBloque) maxBloque = ms;
@@ -1429,7 +1679,10 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
             }
           }
         }
-        if (trabMs > 0 || descMs > 0) guardarRegistroEnHistorial(fechaISO, trabMs, descMs, maxBloque, pausas, false);
+        if (trabMs > 0 || descMs > 0) {
+          guardarDetalle(fechaISO, filas, false); // CLAUDE
+          guardarRegistroEnHistorial(fechaISO, trabMs, descMs, maxBloque, pausas, false);
+        }
         procesados++;
         if (procesados === archivos.length) event.target.value = "";
       };
@@ -1459,6 +1712,9 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let msPausa = textoAMs(document.getElementById('manual-descanso').value);
     if (!fechaISO || (msTrabajo === 0 && msPausa === 0)) { alert("Introduce fecha y tiempo válido (HH:MM)."); return; }
 
+    let filas = [['Trabajo', msTrabajo], ['Pausa', msPausa]].filter(x => x[1] > 0) // CLAUDE
+      .map(([tipo, ms]) => ({ tipo, horaInicio: '', duracionFormateada: formatear(ms), segundos: (ms / 1000).toFixed(2) }));
+    guardarDetalle(fechaISO, filas, true); // CLAUDE
     guardarRegistroEnHistorial(fechaISO, msTrabajo, msPausa, msTrabajo, msPausa > 0 ? 1 : 0, true);
     document.getElementById('manual-trabajo').value = '';
     document.getElementById('manual-descanso').value = '';
@@ -1469,6 +1725,8 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     if (!confirm("¿Eliminar este día del historial?")) return;
     let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]').filter(d => d.fechaISO !== fechaISO);
     localStorage.setItem('historial_v2_crono', JSON.stringify(historial));
+    let detalle = leerDetalle(); delete detalle[fechaISO]; // CLAUDE
+    localStorage.setItem(CLAVE_DETALLE, JSON.stringify(detalle)); // CLAUDE
     actualizarSelectorSemanas();
   }
 
@@ -1519,7 +1777,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
         <td style="color: #4ade80;">${formatear(dia.descansoMs, true)}</td>
         <td style="color: #4ade80;">${pausasDia}</td>
         <td style="color: #bbb;">${pctDia}%</td>
-        <td style="text-align: right;"><button onclick="borrarDiaSemana('${dia.fechaISO}')" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em;">✕</button></td>`;
+        <td style="text-align: right; white-space: nowrap;"><button onclick="recuperarDia('${dia.fechaISO}')" style="background: transparent; color: #4ade80; padding: 2px 6px; font-size: 0.9em;" title="Descargar el CSV de este día">↩</button><button onclick="borrarDiaSemana('${dia.fechaISO}')" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em;">✕</button></td>`;
       tbody.appendChild(tr);
     });
 
@@ -1564,8 +1822,15 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     link.click();
   }
 
-  setInterval(() => { if (intervalo) guardarEstado(); }, 1000);
-  window.addEventListener('beforeunload', guardarEstado);
+  // CLAUDE: latido desde un Web Worker: el navegador no lo frena en segundo plano (título, mini ventana, aviso y autoguardado)
+  function latido() { if (intervalo) { actualizar(); guardarEstado(); } }
+  try {
+    let trabajador = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 1000);'], { type: 'text/javascript' })));
+    trabajador.onmessage = latido;
+  } catch (e) {
+    setInterval(latido, 1000);
+  }
+  window.addEventListener('pagehide', () => guardarEstado(true)); // CLAUDE
     function cambiarFiltroGeneral() {
     let filtro = document.getElementById('filtro-general').value;
     localStorage.setItem('filtro_general_crono', filtro);
@@ -1924,7 +2189,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
   }
 
     function exportarCopiaCompleta() {
-    if (intervalo) iniciarPausar();
+    if (intervalo) iniciarPausar('Exportar copia (.json)'); // CLAUDE
     guardarEstado();
 
     let todasLasClaves = {};
@@ -1975,6 +2240,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
           return;
         }
 
+        restaurandoCopia = true; // CLAUDE
         alert("✅ ¡Copia restaurada! La página se recargará ahora para aplicar todos los datos.");
         location.reload();
       } catch (err) {
@@ -2077,6 +2343,15 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     setTexto('button[onclick="exportarCopiaCompleta()"]', t.exportarCopia);
     setTexto('button[onclick*="input-backup"]', t.restaurarCopia);
 
+    // CLAUDE: textos nuevos
+    setTexto('#lbl-auto-descarga', t.autoDescarga);
+    setTexto('#lbl-paradas', t.paradas);
+    setTexto('#btn-borrar-log', t.borrarLog);
+    let selAuto = document.getElementById('auto-descarga');
+    selAuto.options[0].text = t.no;
+    selAuto.options[1].text = t.si;
+    pintarLogParadas();
+
     // 7. Refrescar todos los cálculos y textos dinámicos
     sincronizarEstadoVisual();
     redibujarHistorialYTotalesHoy();
@@ -2089,6 +2364,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
         document.getElementById('selector-idioma').value = idiomaGuardado;
         let objGuardado = localStorage.getItem('objetivo_enfoque_crono');
         if (objGuardado) document.getElementById('input-objetivo-enfoque').value = objGuardado;
+        document.getElementById('auto-descarga').value = localStorage.getItem('auto_descarga_crono') || 'no'; // CLAUDE
         let minPausaGuardado = localStorage.getItem('min_pausa_crono');
         let maxIgnoradasGuardado = localStorage.getItem('max_ignoradas_crono');
         if (maxIgnoradasGuardado !== null) document.getElementById('input-max-ignoradas').value = maxIgnoradasGuardado;
@@ -2138,15 +2414,17 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
 
   document.addEventListener('keydown', function(event) {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (!['Space', 'Enter', 'NumpadEnter'].includes(event.code)) return; // CLAUDE
+    if (document.getElementById('modal-guia').style.display === 'flex') return; // CLAUDE: guía abierta
+    if (event.ctrlKey || event.altKey || event.metaKey) return; // CLAUDE: atajos del sistema
+    event.preventDefault(); // CLAUDE
+    if (event.repeat) return; // CLAUDE: tecla mantenida pulsada
     if (event.code === 'Space') {
-      event.preventDefault();
       (!intervalo && acumuladoTramo === 0) ? iniciarPausar() : cambiarVuelta();
-    } else if (event.code === 'Enter' || event.code === 'NumpadEnter') {
-      event.preventDefault();
-      iniciarPausar();
+    } else {
+      iniciarPausar('Tecla Enter'); // CLAUDE
     }
   });
 </script>
 </body>
 </html>
-
