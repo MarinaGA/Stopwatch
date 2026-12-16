@@ -53,8 +53,19 @@
       <li><b>Racha continua teórica:</b> Cuando hay pausas cortas ignoradas entre bloques de trabajo, el contador principal suma automáticamente los bloques anteriores unidos por esas micro-pausas para mostrar tu tiempo continuo real de concentración (mientras guarda cada tramo individual en el registro).</li>
       <li><b>Atajos de teclado:</b> Pulsa <code>Espacio</code> para iniciar o alternar al instante entre Trabajo y Pausa, y <code>Enter</code> para pausar o reanudar el tramo actual.</li>
       <li><b>Edición y fusión inteligente de tramos:</b> Permite eliminar cualquier tramo accidental de hoy (<code>✕</code>). Si borras una pausa intermedia, los dos bloques de trabajo adyacentes se fusionan automáticamente en uno solo para no alterar tus récords.</li>
+      <li><b>☕ Aviso de 90 minutos:</b> Al llegar a 90 minutos de racha continua de trabajo suena un aviso suave y aparece una alerta en pantalla (y en la mini ventana).</li> <!-- CLAUDE -->
       <li><b>🪟 Mini Ventana Flotante (Picture-in-Picture):</b> En Chrome y Edge abre una ventana compacta siempre visible encima de otras aplicaciones con tu racha activa, el tiempo total invertido y el porcentaje de enfoque.</li>
-      <li><b>Indicador en pestaña:</b> El título del navegador se actualiza en tiempo real con el estado y el contador.</li>
+      <li><b>Indicador en pestaña:</b> El título del navegador se actualiza en tiempo real con el estado y el contador, también con la mini ventana abierta.</li> <!-- CLAUDE -->
+    </ul>
+  </div>
+
+  <!-- CLAUDE -->
+  <div class="card">
+    <h2>🛡️ Protección contra paradas</h2>
+    <ul>
+      <li><b>Sin paradas accidentales:</b> Los botones sueltan el foco tras el clic y se ignoran las teclas mantenidas y los atajos con <code>Ctrl</code>, <code>Alt</code> o <code>Cmd</code>.</li>
+      <li><b>Reanudación automática:</b> Si la página se recarga o se cierra con el reloj en marcha y vuelves en menos de 2 minutos, sigue contando solo. Si tardas más, queda en pausa.</li>
+      <li><b>🛑 Registro de paradas:</b> Anota la hora y el motivo cada vez que el reloj pasa de en marcha a detenido (guarda las últimas 100).</li>
     </ul>
   </div>
 
@@ -69,10 +80,12 @@
   <div class="card">
     <h2>💾 Persistencia, CSV y Copias de Seguridad</h2>
     <ul>
-      <li><b>Autoguardado automático:</b> Conserva todos los tiempos, tramos y preferencias en tu navegador aunque recargues o cierres la pestaña. Solo se borra al confirmar el reinicio o al cerrar el día.</li>
-      <li><b>💾 Cerrar Día:</b> Archiva los totales reales de hoy en el historial semanal y deja el contador a cero listo para la siguiente sesión.</li>
-      <li><b>📥 Exportar CSV / 📤 Importar CSV:</b> Descarga el desglose completo de tu jornada en <code>.csv</code> o sube un archivo previo para continuar desde ese punto. Al editar un CSV manualmente, basta con modificar la columna <b>Tiempo (<code>MM:SS.cc</code>)</b>; el sistema recalcula los segundos automáticamente.</li>
-      <li><b>🛡️ Copia de Seguridad Completa (.json):</b> Exporta toda tu base de datos local (historial semanal, sesión en curso y configuraciones) en un único archivo <code>.json</code> para migrar o restaurar todos tus datos en otro navegador o dispositivo.</li>
+      <li><b>Autoguardado automático:</b> Guarda cada segundo en tu navegador los tiempos, tramos y preferencias, aunque recargues o cierres la pestaña. Los tiempos de hoy solo se borran al confirmar el reinicio o al cerrar el día.</li> <!-- CLAUDE -->
+      <li><b>💾 Cerrar Día:</b> Archiva los totales reales de hoy en el historial semanal, guarda el detalle de cada tramo (hora de inicio, duración y pausas ignoradas) y deja el contador a cero. Con <b>Descargar al cerrar (Sí / No)</b> baja además el CSV del día.</li> <!-- CLAUDE -->
+      <li><b>↩ Recuperar un día:</b> Desde la tabla semanal descarga el CSV detallado de cualquier día cerrado. De los días cerrados antes de esta función solo ofrece una reconstrucción aproximada a partir de sus totales.</li> <!-- CLAUDE -->
+      <li><b>🕒 Hora de inicio:</b> En la versión online se ajusta con la hora del propio servidor; sin conexión se usa la del ordenador.</li> <!-- CLAUDE -->
+      <li><b>📥 Exportar CSV / 📤 Importar CSV:</b> Descarga el desglose completo de tu jornada, incluido el bloque en curso, en <code>.csv</code> o sube un archivo previo para continuar desde ese punto. Al editar un CSV manualmente, basta con modificar la columna <b>Tiempo (<code>MM:SS.cc</code>)</b>; el sistema recalcula los segundos automáticamente.</li>
+      <li><b>🛡️ Copia de Seguridad Completa (.json):</b> Exporta toda tu base de datos local (historial semanal, detalle de cada día, sesión en curso, registro de paradas y configuraciones) en un único archivo <code>.json</code> para migrar o restaurar todos tus datos en otro navegador o dispositivo. Al restaurar, los datos de la copia sustituyen a los que hubiera.</li> <!-- CLAUDE -->
     </ul>
   </div>
 
@@ -102,8 +115,19 @@
       <li><b>Theoretical Continuous Focus Streak:</b> When short ignored breaks occur between work intervals, the main timer automatically sums preceding work blocks bridged by those micro-breaks so you can see your true uninterrupted focus streak (while recording individual splits in the log).</li>
       <li><b>Keyboard Shortcuts:</b> Press <code>Spacebar</code> to start or toggle immediately between Work and Break, and <code>Enter</code> to pause or resume the current interval.</li>
       <li><b>Smart Deletion & Merging:</b> Remove any accidental split (<code>✕</code>). Deleting an intermediate break automatically merges surrounding work blocks into a single continuous session to preserve accurate focus records.</li>
+      <li><b>☕ 90-Minute Alert:</b> When your continuous work streak reaches 90 minutes, a soft sound plays and an on-screen alert appears (also in the mini window).</li> <!-- CLAUDE -->
       <li><b>🪟 Floating Mini Window (Picture-in-Picture):</b> Supported on Chrome and Edge; pops out an always-on-top mini timer displaying your active streak, total daily time invested, and live focus percentage.</li>
-      <li><b>Dynamic Tab Title:</b> Updates the browser tab title in real time so you can monitor your session from the taskbar.</li>
+      <li><b>Dynamic Tab Title:</b> Updates the browser tab title in real time so you can monitor your session from the taskbar, even while the mini window is open.</li> <!-- CLAUDE -->
+    </ul>
+  </div>
+
+  <!-- CLAUDE -->
+  <div class="card">
+    <h2>🛡️ Stop Protection</h2>
+    <ul>
+      <li><b>No Accidental Stops:</b> Buttons drop focus after a click, and held keys and <code>Ctrl</code>, <code>Alt</code> or <code>Cmd</code> shortcuts are ignored.</li>
+      <li><b>Automatic Resume:</b> If the page is reloaded or closed while the timer is running and you return within 2 minutes, it keeps counting. Otherwise it stays paused.</li>
+      <li><b>🛑 Stop Log:</b> Records the time and reason every time the timer goes from running to stopped (keeps the last 100).</li>
     </ul>
   </div>
 
@@ -118,10 +142,12 @@
   <div class="card">
     <h2>💾 Auto-Save, CSV & Full Backups</h2>
     <ul>
-      <li><b>Automatic Persistence:</b> Uses browser storage to preserve active timers, split history, and settings across page reloads or accidental browser closures. Only clears upon confirmed reset or closing the day.</li>
-      <li><b>💾 Close Day:</b> Archives today's totals into your weekly history and resets the daily timer for your next session.</li>
-      <li><b>📥 Export CSV / 📤 Import CSV:</b> Export your daily breakdown to <code>.csv</code> or upload a previous file to resume tracking. When editing a CSV manually, you only need to update the <b>Time (<code>MM:SS.cc</code>)</b> column—seconds are recalculated automatically.</li>
-      <li><b>🛡️ Full Backup & Restore (.json):</b> Export your entire local database (weekly history, active session, and filter settings) into a single <code>.json</code> file to migrate or restore everything across browsers and devices.</li>
+      <li><b>Automatic Persistence:</b> Saves active timers, split history, and settings to browser storage every second, across page reloads or accidental browser closures. Today's times are only cleared upon confirmed reset or closing the day.</li> <!-- CLAUDE -->
+      <li><b>💾 Close Day:</b> Archives today's totals into your weekly history, stores every split in detail (start time, duration and ignored breaks) and resets the daily timer. With <b>Download on close (Yes / No)</b> it also downloads that day's CSV.</li> <!-- CLAUDE -->
+      <li><b>↩ Recover a Day:</b> Download the detailed CSV of any closed day from the weekly table. For days closed before this feature, only an approximate reconstruction from their totals is available.</li> <!-- CLAUDE -->
+      <li><b>🕒 Start Times:</b> In the online version they are adjusted using the server's clock; offline, the computer's clock is used.</li> <!-- CLAUDE -->
+      <li><b>📥 Export CSV / 📤 Import CSV:</b> Export your daily breakdown, including the block in progress, to <code>.csv</code> or upload a previous file to resume tracking. When editing a CSV manually, you only need to update the <b>Time (<code>MM:SS.cc</code>)</b> column—seconds are recalculated automatically.</li>
+      <li><b>🛡️ Full Backup & Restore (.json):</b> Export your entire local database (weekly history, daily detail, active session, stop log, and settings) into a single <code>.json</code> file to migrate or restore everything across browsers and devices. Restoring replaces the existing data with the backup's.</li> <!-- CLAUDE -->
     </ul>
   </div>
 
@@ -150,8 +176,19 @@
       <li><b>Sequência contínua teórica:</b> Quando existem pausas curtas ignoradas entre blocos de trabalho, o contador principal soma automaticamente os blocos anteriores ligados por essas micro-pausas para mostrar o seu tempo contínuo real de concentração (guardando cada registo individual na lista).</li>
       <li><b>Atalhos de teclado:</b> Prima <code>Espaço</code> para iniciar ou alternar entre Trabalho e Pausa, e <code>Enter</code> para pausar ou retomar o bloco atual.</li>
       <li><b>Edição e fusão inteligente:</b> Elimine qualquer registo acidental (<code>✕</code>). Ao apagar uma pausa intermédia, os dois blocos de trabalho adjacentes fundem-se automaticamente num só para manter os seus recordes intactos.</li>
+      <li><b>☕ Aviso de 90 minutos:</b> Ao atingir 90 minutos de sequência contínua de trabalho, toca um aviso suave e surge um alerta no ecrã (também na mini janela).</li> <!-- CLAUDE -->
       <li><b>🪟 Mini Janela Flutuante (Picture-in-Picture):</b> Disponível no Chrome e Edge; abre um temporizador compacto sempre visível sobre outras aplicações com a sua sequência ativa, o tempo total investido e a percentagem de foco.</li>
-      <li><b>Indicador no separador:</b> O título do navegador atualiza-se em tempo real com o estado e o contador.</li>
+      <li><b>Indicador no separador:</b> O título do navegador atualiza-se em tempo real com o estado e o contador, mesmo com a mini janela aberta.</li> <!-- CLAUDE -->
+    </ul>
+  </div>
+
+  <!-- CLAUDE -->
+  <div class="card">
+    <h2>🛡️ Proteção contra paragens</h2>
+    <ul>
+      <li><b>Sem paragens acidentais:</b> Os botões perdem o foco após o clique e são ignoradas as teclas mantidas e os atalhos com <code>Ctrl</code>, <code>Alt</code> ou <code>Cmd</code>.</li>
+      <li><b>Retoma automática:</b> Se a página for recarregada ou fechada com o cronómetro a contar e voltar em menos de 2 minutos, continua sozinho. Caso contrário, fica em pausa.</li>
+      <li><b>🛑 Registo de paragens:</b> Anota a hora e o motivo sempre que o cronómetro passa de a contar a parado (guarda as últimas 100).</li>
     </ul>
   </div>
 
@@ -166,10 +203,12 @@
   <div class="card">
     <h2>💾 Persistência, CSV e Cópias de Segurança</h2>
     <ul>
-      <li><b>Gravação automática:</b> Guarda todos os tempos, blocos e preferências no seu navegador mesmo que recarregue ou feche o separador. Só é limpo ao confirmar o reinício ou ao fechar o dia.</li>
-      <li><b>💾 Fechar Dia:</b> Arquiva os totais reais de hoje no histórico semanal e deixa o contador a zero pronto para a próxima sessão.</li>
-      <li><b>📥 Exportar CSV / 📤 Importar CSV:</b> Descarregue o detalhe completo da sua jornada em <code>.csv</code> ou carregue um ficheiro anterior para continuar a partir desse ponto. Ao editar um CSV manualmente, basta alterar a coluna <b>Tempo (<code>MM:SS.cc</code>)</b>; os segundos são recalculados automaticamente.</li>
-      <li><b>🛡️ Cópia de Segurança Completa (.json):</b> Exporte toda a sua base de dados local (histórico semanal, sessão em curso e configurações) num único ficheiro <code>.json</code> para migrar ou restaurar tudo noutro navegador ou dispositivo.</li>
+      <li><b>Gravação automática:</b> Guarda a cada segundo no seu navegador os tempos, blocos e preferências, mesmo que recarregue ou feche o separador. Os tempos de hoje só são limpos ao confirmar o reinício ou ao fechar o dia.</li> <!-- CLAUDE -->
+      <li><b>💾 Fechar Dia:</b> Arquiva os totais reais de hoje no histórico semanal, guarda o detalhe de cada bloco (hora de início, duração e pausas ignoradas) e deixa o contador a zero. Com <b>Descarregar ao fechar (Sim / Não)</b> descarrega também o CSV do dia.</li> <!-- CLAUDE -->
+      <li><b>↩ Recuperar um dia:</b> Na tabela semanal, descarregue o CSV detalhado de qualquer dia fechado. Para os dias fechados antes desta função, existe apenas uma reconstrução aproximada a partir dos totais.</li> <!-- CLAUDE -->
+      <li><b>🕒 Hora de início:</b> Na versão online é ajustada pela hora do próprio servidor; sem ligação usa-se a do computador.</li> <!-- CLAUDE -->
+      <li><b>📥 Exportar CSV / 📤 Importar CSV:</b> Descarregue o detalhe completo da sua jornada, incluindo o bloco em curso, em <code>.csv</code> ou carregue um ficheiro anterior para continuar a partir desse ponto. Ao editar um CSV manualmente, basta alterar a coluna <b>Tempo (<code>MM:SS.cc</code>)</b>; os segundos são recalculados automaticamente.</li>
+      <li><b>🛡️ Cópia de Segurança Completa (.json):</b> Exporte toda a sua base de dados local (histórico semanal, detalhe de cada dia, sessão em curso, registo de paragens e configurações) num único ficheiro <code>.json</code> para migrar ou restaurar tudo noutro navegador ou dispositivo. Ao restaurar, os dados da cópia substituem os existentes.</li> <!-- CLAUDE -->
     </ul>
   </div>
 
@@ -199,8 +238,19 @@
       <li><b>Série continue théorique :</b> Lorsqu'il y a de courtes pauses ignorées entre des blocs de travail, le compteur principal additionne automatiquement les blocs précédents reliés par ces micro-pauses pour afficher votre véritable temps continu de concentration (tout en enregistrant chaque segment individuel dans l'historique).</li>
       <li><b>Raccourcis clavier :</b> Appuyez sur <code>Espace</code> pour démarrer ou basculer instantanément entre Travail et Pause, et <code>Entrée</code> pour mettre en pause ou reprendre.</li>
       <li><b>Édition et fusion intelligente :</b> Supprimez tout segment accidentel (<code>✕</code>). La suppression d'une pause intermédiaire fusionne automatiquement les deux blocs de travail adjacents en un seul pour préserver vos records.</li>
+      <li><b>☕ Alerte 90 minutes :</b> Après 90 minutes de série continue de travail, un son doux retentit et une alerte s'affiche à l'écran (aussi dans la mini fenêtre).</li> <!-- CLAUDE -->
       <li><b>🪟 Mini Fenêtre Flottante (Picture-in-Picture) :</b> Sur Chrome et Edge, ouvre un minuteur compact toujours au premier plan affichant votre série active, le temps total investi et votre taux de focus.</li>
-      <li><b>Indicateur dans l'onglet :</b> Le titre du navigateur se met à jour en temps réel avec l'état et le compteur.</li>
+      <li><b>Indicateur dans l'onglet :</b> Le titre du navigateur se met à jour en temps réel avec l'état et le compteur, même lorsque la mini fenêtre est ouverte.</li> <!-- CLAUDE -->
+    </ul>
+  </div>
+
+  <!-- CLAUDE -->
+  <div class="card">
+    <h2>🛡️ Protection contre les arrêts</h2>
+    <ul>
+      <li><b>Pas d'arrêts accidentels :</b> Les boutons perdent le focus après le clic ; les touches maintenues et les raccourcis avec <code>Ctrl</code>, <code>Alt</code> ou <code>Cmd</code> sont ignorés.</li>
+      <li><b>Reprise automatique :</b> Si la page est rechargée ou fermée pendant que le chronomètre tourne et que vous revenez en moins de 2 minutes, il continue tout seul. Sinon, il reste en pause.</li>
+      <li><b>🛑 Journal des arrêts :</b> Note l'heure et la raison chaque fois que le chronomètre passe de la marche à l'arrêt (conserve les 100 derniers).</li>
     </ul>
   </div>
 
@@ -215,10 +265,12 @@
   <div class="card">
     <h2>💾 Persistance, CSV et Sauvegardes</h2>
     <ul>
-      <li><b>Sauvegarde automatique :</b> Conserve tous vos temps, segments et préférences dans votre navigateur même en cas de rechargement ou de fermeture de l'onglet. Effacé uniquement lors d'une réinitialisation confirmée ou de la clôture du jour.</li>
-      <li><b>💾 Clôturer Jour :</b> Archive les totaux réels d'aujourd'hui dans l'historique hebdomadaire et remet le compteur à zéro pour la session suivante.</li>
-      <li><b>📥 Exporter CSV / 📤 Importer CSV :</b> Téléchargez le détail complet de votre journée en <code>.csv</code> ou importez un fichier précédent pour reprendre le suivi. Lors de l'édition manuelle d'un CSV, modifiez simplement la colonne <b>Temps (<code>MM:SS.cc</code>)</b> ; les secondes sont recalculées automatiquement.</li>
-      <li><b>🛡️ Sauvegarde Complète (.json) :</b> Exportez l'intégralité de votre base locale (historique hebdomadaire, session en cours et réglages) dans un seul fichier <code>.json</code> pour migrer ou restaurer toutes vos données sur un autre navigateur ou appareil.</li>
+      <li><b>Sauvegarde automatique :</b> Enregistre chaque seconde dans votre navigateur vos temps, segments et préférences, même en cas de rechargement ou de fermeture de l'onglet. Les temps du jour ne sont effacés que lors d'une réinitialisation confirmée ou de la clôture du jour.</li> <!-- CLAUDE -->
+      <li><b>💾 Clôturer Jour :</b> Archive les totaux réels d'aujourd'hui dans l'historique hebdomadaire, conserve le détail de chaque segment (heure de début, durée et pauses ignorées) et remet le compteur à zéro. Avec <b>Télécharger à la clôture (Oui / Non)</b>, le CSV du jour est aussi téléchargé.</li> <!-- CLAUDE -->
+      <li><b>↩ Récupérer un jour :</b> Depuis le tableau hebdomadaire, téléchargez le CSV détaillé de n'importe quel jour clôturé. Pour les jours clôturés avant cette fonction, seule une reconstitution approximative à partir des totaux est disponible.</li> <!-- CLAUDE -->
+      <li><b>🕒 Heure de début :</b> Dans la version en ligne, elle est ajustée avec l'heure du serveur ; hors connexion, celle de l'ordinateur est utilisée.</li> <!-- CLAUDE -->
+      <li><b>📥 Exporter CSV / 📤 Importer CSV :</b> Téléchargez le détail complet de votre journée, bloc en cours inclus, en <code>.csv</code> ou importez un fichier précédent pour reprendre le suivi. Lors de l'édition manuelle d'un CSV, modifiez simplement la colonne <b>Temps (<code>MM:SS.cc</code>)</b> ; les secondes sont recalculées automatiquement.</li>
+      <li><b>🛡️ Sauvegarde Complète (.json) :</b> Exportez l'intégralité de votre base locale (historique hebdomadaire, détail de chaque jour, session en cours, journal des arrêts et réglages) dans un seul fichier <code>.json</code> pour migrer ou restaurer toutes vos données sur un autre navigateur ou appareil. La restauration remplace les données existantes par celles de la sauvegarde.</li> <!-- CLAUDE -->
     </ul>
   </div>
 
