@@ -808,6 +808,11 @@
   const LIMITE_RACHA_MS = 90 * 60000;    // CLAUDE
   const CLAVE_LOG = 'log_paradas_crono'; // CLAUDE
   let liberarBloqueo = null, restaurandoCopia = false, rachaAvisada = false, ctxAudio = null; // CLAUDE
+  let fechaSesion = ""; // CLAUDE: día (AAAA-MM-DD, hora local) en que empezó a medirse la sesión de hoy
+
+  function isoLocal(d = new Date()) { // CLAUDE: fecha en hora LOCAL (toISOString da la de UTC y puede ser otro día)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
 
   function tramoEnCurso() { // CLAUDE
     return intervalo ? (Date.now() - inicio) + acumuladoTramo : acumuladoTramo;
@@ -1131,7 +1136,7 @@
   function guardarEstado(cierreLimpio = false) { // CLAUDE
     if (restaurandoCopia) return; // CLAUDE: no pisar la copia recién restaurada al recargar
     let tramoActual = tramoEnCurso(); // CLAUDE
-    let estado = { totalA, totalB, numeroVuelta, acumuladoTramo: tramoActual, registros, horaInicioTramo,
+    let estado = { totalA, totalB, numeroVuelta, acumuladoTramo: tramoActual, registros, horaInicioTramo, fechaSesion, // CLAUDE
       corriendo: !!intervalo, ultimoGuardado: Date.now(), cierreLimpio }; // CLAUDE
     localStorage.setItem('cronometro_trabajo_descanso', JSON.stringify(estado));
   }
@@ -1162,6 +1167,8 @@
       acumuladoTramo = e.acumuladoTramo || 0;
       registros = e.registros || [];
       horaInicioTramo = e.horaInicioTramo || "";
+      // CLAUDE: si el estado guardado no trae fecha, se usa la del último guardado
+      fechaSesion = e.fechaSesion || ((registros.length > 0 || acumuladoTramo > 0) && e.ultimoGuardado ? isoLocal(new Date(e.ultimoGuardado)) : "");
 
       document.getElementById('display-actual').innerText = formatear(acumuladoTramo);
       // CLAUDE: estaba corriendo cuando desapareció la página
@@ -1215,6 +1222,7 @@
   function iniciarPausar(motivo = 'Botón ⏸') { // CLAUDE
     if (!intervalo) {
       if (acumuladoTramo === 0 && !horaInicioTramo) horaInicioTramo = obtenerHoraActualFormateada();
+      if (!fechaSesion) fechaSesion = isoLocal(); // CLAUDE
       arrancarReloj(); // CLAUDE
     } else {
       acumuladoTramo += Date.now() - inicio;
@@ -1320,7 +1328,7 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     if ((registros.length > 0 || tramoEnCurso() > 0) && !confirm("¿Seguro que quieres borrar los tiempos actuales de hoy?")) return; // CLAUDE: también avisa en el primer tramo
     if (intervalo) registrarParada('Reiniciar'); // CLAUDE
     pararReloj(); // CLAUDE
-    inicio = 0; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1; registros = []; horaInicioTramo = "";
+    inicio = 0; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1; registros = []; horaInicioTramo = ""; fechaSesion = ""; // CLAUDE
     localStorage.removeItem('cronometro_trabajo_descanso');
     document.getElementById('display-actual').innerText = '00:00.00';
     document.getElementById('total-A').innerText = '00:00.00';
@@ -1427,6 +1435,43 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     });
   }
 
+  // CLAUDE: cambia un día cerrado de fecha (si el destino ya tiene datos, los suma)
+  function moverDia(origen) {
+    let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
+    let dia = historial.find(d => d.fechaISO === origen);
+    if (!dia) return;
+    let destino = prompt("Mover este día a la fecha (AAAA-MM-DD):", origen);
+    if (!destino) return;
+    destino = destino.trim();
+    let f = new Date(destino + 'T12:00:00');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(destino) || isNaN(f) || isoLocal(f) !== destino) { alert("Fecha no válida. Formato: AAAA-MM-DD."); return; }
+    if (destino === origen) return;
+
+    let otro = historial.find(d => d.fechaISO === destino);
+    if (otro && !confirm(`El ${destino} ya tiene datos. ¿Sumar este día a ese?`)) return;
+
+    let detalle = leerDetalle();
+    let dO = detalle[origen], dD = detalle[destino];
+    delete detalle[origen];
+
+    if (otro) {
+      otro.trabajoMs += dia.trabajoMs;
+      otro.descansoMs += dia.descansoMs;
+      otro.maxBloqueMs = Math.max(otro.maxBloqueMs || 0, dia.maxBloqueMs || 0);
+      otro.numPausas = (otro.numPausas || 0) + (dia.numPausas || 0);
+      historial = historial.filter(d => d !== dia);
+      if (dO && dD) detalle[destino] = { filas: dD.filas.concat(dO.filas).map((x, i) => ({ ...x, numero: i + 1 })), parcial: !!(dO.parcial || dD.parcial) };
+      else if (dO || dD) detalle[destino] = { ...(dO || dD), parcial: true }; // solo una de las dos partes tenía detalle
+    } else {
+      dia.fechaISO = destino;
+      if (dO) detalle[destino] = dO;
+    }
+    historial.sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
+    localStorage.setItem('historial_v2_crono', JSON.stringify(historial));
+    localStorage.setItem(CLAVE_DETALLE, JSON.stringify(detalle));
+    actualizarSelectorSemanas(obtenerLunesDeSemana(destino));
+  }
+
   function recuperarDia(fechaISO) { // CLAUDE
     let dia = leerDetalle()[fechaISO];
     if (!dia) {
@@ -1437,12 +1482,12 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     descargarFilasCSV(dia.filas, sumarFilas(dia.filas, 'Trabajo'), sumarFilas(dia.filas, 'Pausa'), `registro_tiempos_${fechaISO}.csv`);
   }
 
-  function descargarExcel() {
+  function descargarExcel(fechaArchivo) { // CLAUDE
     // CLAUDE: incluye el bloque en curso en las filas y en los totales
     let filas = filasDeHoy();
     let sumaA = sumarFilas(filas, 'Trabajo'), sumaB = sumarFilas(filas, 'Pausa');
     if (filas.length === 0) { alert("No hay vueltas registradas para exportar."); return; }
-    let fecha = new Date(Date.now() + desfaseInternetMs).toISOString().slice(0, 10);
+    let fecha = (typeof fechaArchivo === 'string' && fechaArchivo) || isoLocal(new Date(Date.now() + desfaseInternetMs)); // CLAUDE
     descargarFilasCSV(filas, sumaA, sumaB, `registro_tiempos_${fecha}.csv`);
   }
 
@@ -1562,6 +1607,7 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
 
       if (intervalo) registrarParada('Importar CSV'); // CLAUDE
       pararReloj(); inicio = 0; acumuladoTramo = 0; horaInicioTramo = ""; // CLAUDE
+      fechaSesion = (archivo.name.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || ""; // CLAUDE: la fecha del nombre del archivo, si la lleva
       totalA = nA; totalB = nB; registros = nuevos; numeroVuelta = registros[registros.length - 1].numero + 1;
       document.getElementById('display-actual').innerText = '00:00.00';
       redibujarHistorialYTotalesHoy();
@@ -1579,7 +1625,7 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
     let f = new Date(fechaISO + 'T12:00:00');
     let dia = f.getDay();
     let diff = f.getDate() - dia + (dia === 0 ? -6 : 1);
-    return new Date(f.setDate(diff)).toISOString().slice(0, 10);
+    return isoLocal(new Date(f.setDate(diff))); // CLAUDE
   }
 
   function formatearRangoSemana(lunesISO) {
@@ -1613,14 +1659,21 @@ horaInicioTramo = intervalo ? obtenerHoraActualFormateada() : "";
 if (intervalo) iniciarPausar('Cerrar Día'); // CLAUDE
 let { trabSum: finalA, pausaSum: finalB, pausasValidas: pausas, maxBloqueTrab: maxBloque } = calcularTotalesFiltradosHoy(acumuladoTramo);
 if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para guardar."); return; }
-    if (document.getElementById('auto-descarga').value === 'si') descargarExcel(); // CLAUDE: antes de vaciar
 
-    let hoyISO = new Date().toISOString().slice(0, 10);
-    if (!guardarDetalle(hoyISO, marcarIgnoradas(filasDeHoy()), true)) return; // CLAUDE: si no cabe, no se vacía el día
-    guardarRegistroEnHistorial(hoyISO, finalA, finalB, maxBloque, pausas, true);
+    // CLAUDE: el día es el de la sesión (cuando empezó a medirse), no el del momento de cerrar
+    let hoyISO = isoLocal();
+    let fechaDia = fechaSesion || hoyISO;
+    if (fechaDia !== hoyISO) {
+      let bonita = f => new Date(f + 'T12:00:00').toLocaleDateString(getLang().locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+      if (!confirm(`Estos tiempos empezaron el ${bonita(fechaDia)}.\n\nAceptar: guardarlos en el ${bonita(fechaDia)}.\nCancelar: guardarlos hoy (${bonita(hoyISO)}).`)) fechaDia = hoyISO;
+    }
+    if (!guardarDetalle(fechaDia, marcarIgnoradas(filasDeHoy()), true)) return; // CLAUDE: si no cabe, no se vacía el día
+    if (document.getElementById('auto-descarga').value === 'si') descargarExcel(fechaDia); // CLAUDE: antes de vaciar
+    guardarRegistroEnHistorial(fechaDia, finalA, finalB, maxBloque, pausas, true);
 
     registros = []; acumuladoTramo = 0; totalA = 0; totalB = 0; numeroVuelta = 1;
     horaInicioTramo = ""; // CLAUDE: no heredar la hora del último tramo
+    fechaSesion = ""; // CLAUDE
     localStorage.removeItem('cronometro_trabajo_descanso');
     document.getElementById('display-actual').innerText = '00:00.00';
     document.getElementById('total-A').innerText = '00:00.00';
@@ -1636,7 +1689,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let procesados = 0;
     archivos.forEach(archivo => {
       let matchFecha = archivo.name.match(/(\d{4}-\d{2}-\d{2})/);
-      let fechaISO = matchFecha ? matchFecha.at(1) : new Date(archivo.lastModified).toISOString().slice(0, 10);
+      let fechaISO = matchFecha ? matchFecha.at(1) : isoLocal(new Date(archivo.lastModified)) /* CLAUDE */;
 
       let lector = new FileReader();
       lector.onload = function(e) {
@@ -1696,7 +1749,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let visible = form.style.display === 'block';
     form.style.display = visible ? 'none' : 'block';
     if (!visible && !document.getElementById('manual-fecha').value) {
-      document.getElementById('manual-fecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('manual-fecha').value = isoLocal() /* CLAUDE */;
     }
   }
 
@@ -1733,7 +1786,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
   function actualizarSelectorSemanas(semanaSeleccionar = null) {
     let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
     let select = document.getElementById('selector-semana');
-    let hoyLunes = obtenerLunesDeSemana(new Date().toISOString().slice(0, 10));
+    let hoyLunes = obtenerLunesDeSemana(isoLocal() /* CLAUDE */);
 
     let semanasSet = new Set([hoyLunes]);
     historial.forEach(d => semanasSet.add(obtenerLunesDeSemana(d.fechaISO)));
@@ -1777,7 +1830,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
         <td style="color: #4ade80;">${formatear(dia.descansoMs, true)}</td>
         <td style="color: #4ade80;">${pausasDia}</td>
         <td style="color: #bbb;">${pctDia}%</td>
-        <td style="text-align: right; white-space: nowrap;"><button onclick="recuperarDia('${dia.fechaISO}')" style="background: transparent; color: #4ade80; padding: 2px 6px; font-size: 0.9em;" title="Descargar el CSV de este día">↩</button><button onclick="borrarDiaSemana('${dia.fechaISO}')" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em;">✕</button></td>`;
+        <td style="text-align: right; white-space: nowrap;"><button onclick="moverDia('${dia.fechaISO}')" style="background: transparent; color: #fbbf24; padding: 2px 6px; font-size: 0.9em;" title="Mover este día a otra fecha">📅</button><button onclick="recuperarDia('${dia.fechaISO}')" style="background: transparent; color: #4ade80; padding: 2px 6px; font-size: 0.9em;" title="Descargar el CSV de este día">↩</button><button onclick="borrarDiaSemana('${dia.fechaISO}')" style="background: transparent; color: #dc3545; padding: 2px 6px; font-size: 0.9em;">✕</button></td>`;
       tbody.appendChild(tr);
     });
 
@@ -1838,12 +1891,12 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     cajaCustom.style.display = (filtro === 'custom') ? 'block' : 'none';
 
     if (filtro === 'custom') {
-      let hoy = new Date().toISOString().slice(0, 10);
+      let hoy = isoLocal() /* CLAUDE */;
       if (!document.getElementById('gen-fecha-fin').value) document.getElementById('gen-fecha-fin').value = hoy;
       if (!document.getElementById('gen-fecha-inicio').value) {
         let haceUnMes = new Date();
         haceUnMes.setMonth(haceUnMes.getMonth() - 1);
-        document.getElementById('gen-fecha-inicio').value = haceUnMes.toISOString().slice(0, 10);
+        document.getElementById('gen-fecha-inicio').value = isoLocal(haceUnMes) /* CLAUDE */;
       }
     }
     renderizarStatsGenerales();
@@ -1856,7 +1909,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let historial = JSON.parse(localStorage.getItem('historial_v2_crono') || '[]');
     let filtro = document.getElementById('filtro-general').value;
     let hoy = new Date();
-    let hoyISO = hoy.toISOString().slice(0, 10);
+    let hoyISO = isoLocal(hoy) /* CLAUDE */;
     let fechaLimiteISO = null;
     let fechaFinISO = null;
 
@@ -1864,21 +1917,21 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       let diasAtras = (filtro === '1w') ? 6 : 13; // 6 días atrás + hoy = 7 días naturales
       let inicioMovil = new Date(hoy);
       inicioMovil.setDate(hoy.getDate() - diasAtras);
-      fechaLimiteISO = inicioMovil.toISOString().slice(0, 10);
+      fechaLimiteISO = isoLocal(inicioMovil) /* CLAUDE */;
       fechaFinISO = hoyISO;
     } else if (filtro === '1m') {
 
       let d = new Date(hoy); d.setMonth(d.getMonth() - 1);
-      fechaLimiteISO = d.toISOString().slice(0, 10);
+      fechaLimiteISO = isoLocal(d) /* CLAUDE */;
     } else if (filtro === '3m') {
       let d = new Date(hoy); d.setMonth(d.getMonth() - 3);
-      fechaLimiteISO = d.toISOString().slice(0, 10);
+      fechaLimiteISO = isoLocal(d) /* CLAUDE */;
     } else if (filtro === '6m') {
       let d = new Date(hoy); d.setMonth(d.getMonth() - 6);
-      fechaLimiteISO = d.toISOString().slice(0, 10);
+      fechaLimiteISO = isoLocal(d) /* CLAUDE */;
     } else if (filtro === '1y') {
       let d = new Date(hoy); d.setFullYear(d.getFullYear() - 1);
-      fechaLimiteISO = d.toISOString().slice(0, 10);
+      fechaLimiteISO = isoLocal(d) /* CLAUDE */;
     } else if (filtro === 'custom') {
       fechaLimiteISO = document.getElementById('gen-fecha-inicio').value;
       fechaFinISO = document.getElementById('gen-fecha-fin').value;
@@ -1929,7 +1982,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
       let cursor = new Date(inicioRelleno + 'T12:00:00');
       let fin = new Date(finRelleno + 'T12:00:00');
       while (cursor <= fin) {
-        let iso = cursor.toISOString().slice(0, 10);
+        let iso = isoLocal(cursor) /* CLAUDE */;
         datosParaGrafico.push(mapaDias[iso] || { fechaISO: iso, trabajoMs: 0, descansoMs: 0, numPausas: 0 });
         cursor.setDate(cursor.getDate() + 1);
       }
@@ -2207,7 +2260,7 @@ if (finalA === 0 && finalB === 0) { alert("No hay tiempos registrados hoy para g
     let blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     let link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `FocusTimer_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `FocusTimer_Backup_${isoLocal() /* CLAUDE */}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
